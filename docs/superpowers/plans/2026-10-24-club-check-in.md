@@ -10,6 +10,22 @@
 
 **Spec:** `docs/superpowers/specs/2026-10-22-club-check-in-design.md`
 
+**Status (2026-11-18):** Tasks 1-5 complete on branch `build/v1` (57 tests passing). Resume at Task 6. Current state, rulings, and next steps: `docs/STATUS.md`. Read it before starting.
+
+## Changes since this plan was written
+
+These override the task text below where they conflict.
+
+- **Next.js 16 renamed Middleware to Proxy.** Use `src/proxy.ts`, not `src/middleware.ts`. Read `node_modules/next/dist/docs/01-app/01-getting-started/16-proxy.md` and `.../02-guides/authentication.md` before Task 6.
+- **The kiosk-lock check does not go in the proxy.** Next 16's docs say Proxy is only for quick optimistic checks, not database lookups. The proxy only refreshes the Supabase session and redirects signed-out users to `/login`. The `kiosk_locks` lookup and redirect happen server-side in `requireOfficer()` (used by every club page and layout) and in `src/app/page.tsx`. Applies to Tasks 6 and 7.
+- **`check_in_student(..., 'manual')` works on closed meetings.** `'name'` still requires an open meeting. Task 9's manual add relies on this.
+- **`find_name_matches` never returns another club's students who have an ID.** It returns this club's members plus name-only records from anywhere.
+- **`end_meeting` also deletes every kiosk lock on that meeting.** Task 7's `endMeeting` action only needs to verify the PIN and call it.
+- **Internal SQL helpers live in a `private` schema** (`private.meeting_for_officer`, `private.open_meeting_for_officer`, `private.record_checkin`) so the Supabase API never exposes them.
+- **A club can only have one open meeting** (unique partial index `meetings_one_open_per_club`).
+- **`turnoutByMeeting` rows include `kind`** so Task 10's chart can draw events in a lighter color. `csv.ts` also exports `schoolDate()` and `slugify()`.
+- **Security honesty (Task 11 README).** The kiosk lock stops anyone leaving the kiosk through the app. It does not stop someone with developer tools on an unattended officer laptop, since the officer's session can still read club data. The README's Security section must say this plainly, and the advice to officers is: don't leave the kiosk unattended.
+
 ## Global Constraints
 
 - Students never sign in or have accounts. Only officers/advisors authenticate (Google, plus email magic link backup).
@@ -44,7 +60,7 @@
 
 ---
 
-### Task 1: Scaffold + input normalization
+### Task 1: Scaffold + input normalization (DONE)
 
 **Files:**
 - Create: Next.js app at repo root (`npx create-next-app@latest . --ts --tailwind --eslint --app --src-dir --use-npm`), `vitest.config.ts`, `.env.example`, `.gitignore` (must include `.env*.local`), `src/lib/normalize.ts`
@@ -53,8 +69,8 @@
 **Interfaces:**
 - Produces: `normalizeScan(raw: string): string | null`, `normalizeName(s: string): string` (lowercase, trimmed, internal whitespace collapsed to one space). `normalizeName` must match the SQL `name_key` expression in Task 2 exactly.
 
-- [ ] **Step 1: Scaffold.** Run create-next-app, add `vitest`, add scripts `"test": "vitest run"`, `"test:e2e": "playwright test"`. Write `.env.example` with the four vars from Global Constraints.
-- [ ] **Step 2: Write failing tests**
+- [x] **Step 1: Scaffold.** Run create-next-app, add `vitest`, add scripts `"test": "vitest run"`, `"test:e2e": "playwright test"`. Write `.env.example` with the four vars from Global Constraints.
+- [x] **Step 2: Write failing tests**
 
 ```ts
 test('normalizeScan trims scanner noise', () => {
@@ -74,14 +90,14 @@ test('normalizeName', () => {
 });
 ```
 
-- [ ] **Step 3: Run `npm test`.** Expected: FAIL, module not found.
-- [ ] **Step 4: Implement** both functions in `src/lib/normalize.ts`.
-- [ ] **Step 5: Run `npm test` and `npm run build`.** Expected: tests PASS, build succeeds.
-- [ ] **Step 6: Commit** `chore: scaffold Next.js app with scan and name normalization`
+- [x] **Step 3: Run `npm test`.** Expected: FAIL, module not found.
+- [x] **Step 4: Implement** both functions in `src/lib/normalize.ts`.
+- [x] **Step 5: Run `npm test` and `npm run build`.** Expected: tests PASS, build succeeds.
+- [x] **Step 6: Commit** `chore: scaffold Next.js app with scan and name normalization`
 
 ---
 
-### Task 2: Schema, RLS, and the PGlite test harness
+### Task 2: Schema, RLS, and the PGlite test harness (DONE)
 
 **Files:**
 - Create: `supabase/migrations/0001_schema.sql`, `supabase/migrations/0002_rls.sql`, `tests/db/auth-stub.sql`, `tests/db/harness.ts`
@@ -110,8 +126,8 @@ RLS rules (`0002_rls.sql`, enable on every table):
 - `kiosk_locks`: select/insert/delete where `email = current_email()`.
 - `app_admins`: select own row only.
 
-- [ ] **Step 1: Spike check.** In a scratch test, confirm PGlite supports `create role`, `set local role`, and RLS. If it doesn't, stop and switch the harness to the hosted dev project via `SUPABASE_SERVICE_ROLE_KEY` + `postgres` connection string; tell Alan.
-- [ ] **Step 2: Write failing tests** in `tests/db/rls.test.ts`. Fixture: clubs A and B, officer `a@x.org` on A, `b@x.org` on B, student S member of B only.
+- [x] **Step 1: Spike check.** In a scratch test, confirm PGlite supports `create role`, `set local role`, and RLS. If it doesn't, stop and switch the harness to the hosted dev project via `SUPABASE_SERVICE_ROLE_KEY` + `postgres` connection string; tell Alan.
+- [x] **Step 2: Write failing tests** in `tests/db/rls.test.ts`. Fixture: clubs A and B, officer `a@x.org` on A, `b@x.org` on B, student S member of B only.
 
 ```ts
 test('officer of A cannot see B students or meetings', async () => {
@@ -125,14 +141,14 @@ test('officer cannot insert checkins directly', ...); // insert → throws
 test('officer cannot delete B checkins', ...);    // delete affects 0 rows
 ```
 
-- [ ] **Step 3: Run `npm test`.** Expected: FAIL (no migrations).
-- [ ] **Step 4: Write the two migrations.**
-- [ ] **Step 5: Run `npm test`.** Expected: PASS.
-- [ ] **Step 6: Commit** `feat(db): schema, row-level security, and PGlite test harness`
+- [x] **Step 3: Run `npm test`.** Expected: FAIL (no migrations).
+- [x] **Step 4: Write the two migrations.**
+- [x] **Step 5: Run `npm test`.** Expected: PASS.
+- [x] **Step 6: Commit** `feat(db): schema, row-level security, and PGlite test harness`
 
 ---
 
-### Task 3: Check-in and meeting functions
+### Task 3: Check-in and meeting functions (DONE)
 
 **Files:**
 - Create: `supabase/migrations/0003_checkin.sql`, `src/lib/types.ts`
@@ -159,7 +175,7 @@ export type CheckInResult = {
 ```
 The jsonb returned by all three check-in functions has exactly this shape.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```ts
 test('known code → checked_in, then already_checked_in', ...);
@@ -174,14 +190,14 @@ test('find_name_matches matches "  maya   CHEN "', ...);
 test('start_meeting closes the open meeting for the same club only', ...);
 ```
 
-- [ ] **Step 2: Run `npm test`.** Expected: FAIL.
-- [ ] **Step 3: Implement** `0003_checkin.sql` and `types.ts`.
-- [ ] **Step 4: Run `npm test`.** Expected: PASS.
-- [ ] **Step 5: Commit** `feat(db): check-in, registration, and meeting functions`
+- [x] **Step 2: Run `npm test`.** Expected: FAIL.
+- [x] **Step 3: Implement** `0003_checkin.sql` and `types.ts`.
+- [x] **Step 4: Run `npm test`.** Expected: PASS.
+- [x] **Step 5: Commit** `feat(db): check-in, registration, and meeting functions`
 
 ---
 
-### Task 4: Roster parsing and import
+### Task 4: Roster parsing and import (DONE)
 
 **Files:**
 - Create: `src/lib/roster.ts`, `supabase/migrations/0004_roster.sql`
@@ -201,7 +217,7 @@ export function parseRoster(text: string): { rows: RosterRow[]; errors: RosterEr
   - Row errors (row excluded): `'Missing first name'`, `'Missing last name'`, `'Missing ID number'`, `'Grade must be 9-12'`, `'Duplicate ID {code} (also on line {n})'` (every line sharing the ID gets an error).
 - Produces SQL `import_roster(p_club_id uuid, p_rows jsonb) returns jsonb` → `{"created": n, "updated": n}`. Officer-only. Upserts students on `id_code` (updates names/grade), upserts memberships.
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 
 ```ts
 test('parses Sheets export with BOM, CRLF, quotes, "Student ID" header', () => {
@@ -217,14 +233,14 @@ test('import_roster makes students members of the club', ...);
 test('import_roster by non-officer throws not_officer', ...);
 ```
 
-- [ ] **Step 2: Run `npm test`.** Expected: FAIL.
-- [ ] **Step 3: Implement** `roster.ts` and `0004_roster.sql`.
-- [ ] **Step 4: Run `npm test`.** Expected: PASS.
-- [ ] **Step 5: Commit** `feat: roster CSV parsing and import`
+- [x] **Step 2: Run `npm test`.** Expected: FAIL.
+- [x] **Step 3: Implement** `roster.ts` and `0004_roster.sql`.
+- [x] **Step 4: Run `npm test`.** Expected: PASS.
+- [x] **Step 5: Commit** `feat: roster CSV parsing and import`
 
 ---
 
-### Task 5: Stats, CSV export, PIN hashing (pure modules)
+### Task 5: Stats, CSV export, PIN hashing (pure modules) (DONE)
 
 **Files:**
 - Create: `src/lib/stats.ts`, `src/lib/csv.ts`, `src/lib/pin.ts`
@@ -258,18 +274,18 @@ Stats rules (the part a reader can't guess):
 
 CSV rules: RFC 4180 quoting, `\r\n` line endings, and any cell starting with `=`, `+`, `-`, or `@` is prefixed with `'` (blocks spreadsheet formula injection from a student typing `=HYPERLINK(...)` as their name).
 
-- [ ] **Step 1: Write failing tests** covering: events excluded from pct and streak; meetings before join excluded unless attended; open meeting ignored; streak of exactly 3 → slipping, 2 → not; `pct` null for brand-new member; CSV quoting of commas/quotes/newlines; formula prefix on `=SUM(A1)`; filename slugging; PIN `'123'`/`'12a4'` invalid; hash round-trips; wrong PIN fails.
-- [ ] **Step 2: Run `npm test`.** Expected: FAIL.
-- [ ] **Step 3: Implement** the three modules.
-- [ ] **Step 4: Run `npm test`.** Expected: PASS.
-- [ ] **Step 5: Commit** `feat: member stats, CSV export, and PIN hashing`
+- [x] **Step 1: Write failing tests** covering: events excluded from pct and streak; meetings before join excluded unless attended; open meeting ignored; streak of exactly 3 → slipping, 2 → not; `pct` null for brand-new member; CSV quoting of commas/quotes/newlines; formula prefix on `=SUM(A1)`; filename slugging; PIN `'123'`/`'12a4'` invalid; hash round-trips; wrong PIN fails.
+- [x] **Step 2: Run `npm test`.** Expected: FAIL.
+- [x] **Step 3: Implement** the three modules.
+- [x] **Step 4: Run `npm test`.** Expected: PASS.
+- [x] **Step 5: Commit** `feat: member stats, CSV export, and PIN hashing`
 
 ---
 
 ### Task 6: Auth, app shell, bootstrap seed
 
 **Files:**
-- Create: `src/lib/supabase/server.ts`, `src/lib/supabase/client.ts`, `src/middleware.ts` (or `src/proxy.ts` if the installed Next version uses that convention), `src/app/login/page.tsx`, `src/app/auth/callback/route.ts`, `src/app/page.tsx` (My clubs), `src/app/c/[slug]/layout.tsx`, `src/app/c/[slug]/page.tsx` (club home shell), `scripts/seed.ts`, `tests/e2e/helpers.ts`, `playwright.config.ts`
+- Create: `src/lib/supabase/server.ts`, `src/lib/supabase/client.ts`, `src/proxy.ts` (session refresh + signed-out redirect only), `src/app/login/page.tsx`, `src/app/auth/callback/route.ts`, `src/app/page.tsx` (My clubs), `src/app/c/[slug]/layout.tsx`, `src/app/c/[slug]/page.tsx` (club home shell), `scripts/seed.ts`, `tests/e2e/helpers.ts`, `playwright.config.ts`
 - Test: `tests/e2e/auth.spec.ts`
 
 **Interfaces:**
@@ -280,7 +296,7 @@ CSV rules: RFC 4180 quoting, `\r\n` line endings, and any cell starting with `=`
 
 - [ ] **Step 1: Write failing e2e tests:** signed-out visit to `/` redirects to `/login`; `loginAs` officer → `/` lists "E2E Club"; stranger email → sees the not-on-a-list message; officer of E2E Club visiting `/c/code-club` gets 404.
 - [ ] **Step 2: Run `npx supabase link` and `npx supabase db push`** against the dev project, then `npm run test:e2e`. Expected: FAIL.
-- [ ] **Step 3: Implement** clients, middleware (session refresh + redirect), pages, callback, seed.
+- [ ] **Step 3: Implement** clients, `src/proxy.ts` (session refresh + signed-out redirect), pages, callback, seed.
 - [ ] **Step 4: Run `npm run seed && npm run test:e2e`.** Expected: PASS. Then Alan signs in once with Google manually.
 - [ ] **Step 5: Commit** `feat: officer sign-in, club shell, and bootstrap seed`
 
@@ -290,13 +306,13 @@ CSV rules: RFC 4180 quoting, `\r\n` line endings, and any cell starting with `=`
 
 **Files:**
 - Create: `src/app/c/[slug]/actions.ts` (start meeting, set PIN), `src/app/kiosk/[meetingId]/page.tsx` (shell only), `src/app/kiosk/[meetingId]/actions.ts` (end meeting, unlock), `src/app/c/[slug]/settings/page.tsx` (PIN form only, officers list comes in Task 10)
-- Modify: middleware from Task 6
+- Modify: `requireOfficer()` and `src/app/page.tsx` from Task 6 (kiosk-lock redirect)
 - Test: `tests/e2e/kiosk-lock.spec.ts`
 
 **Interfaces:**
 - Consumes: `start_meeting`, `end_meeting`, `kiosk_locks`, `hashPin`/`verifyPin`/`isValidPin`, `requireOfficer`.
 - Produces server actions: `startMeeting(slug, { title, kind })` (requires PIN set, else redirects to settings with "Set a kiosk PIN first"; calls `start_meeting`; inserts `kiosk_locks` row; redirects to `/kiosk/{id}`), `setKioskPin(slug, pin)` (advisor only), `endMeeting(meetingId, pin)`, `unlockKiosk(meetingId, pin)` (removes lock, meeting stays open).
-- Middleware rule: if the signed-in user has a `kiosk_locks` row, every path except `/kiosk/{that meetingId}` (and its server actions) redirects there. The lock lives in the database, not a cookie, so clearing browser storage can't bypass it; signing out removes all data access anyway.
+- Kiosk-lock rule (enforced in `requireOfficer()` and the My clubs page, not the proxy): if the signed-in user has a `kiosk_locks` row, every page except `/kiosk/{that meetingId}` (and its server actions) redirects there. The lock lives in the database, not a cookie, so clearing browser storage can't bypass it; signing out removes all data access anyway.
 - Start-meeting title default: `Meeting, {Ddd Mmm D}` (e.g. `Meeting, Wed Oct 29`).
 - Kiosk shows a "Return to full screen" button when not in full screen (Fullscreen API); leaving full screen does not unlock anything.
 
