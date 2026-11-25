@@ -9,7 +9,7 @@ _Updated: 2026-11-24. Due: **Mon 11/30/2026** (Code Club hackathon: demo video +
 | Design (what and why) | `docs/superpowers/specs/2026-10-22-club-check-in-design.md` |
 | Build plan (how, task by task) | `docs/superpowers/plans/2026-10-24-club-check-in.md` |
 | Branch | `build/v1` (main only has the docs) |
-| Tests | `npm test` → 57 passing (unit + database) |
+| Tests | `npm test` → 103 passing, `npm run test:e2e` → 31 passing |
 
 ## Done (Tasks 1-5)
 
@@ -19,13 +19,27 @@ _Updated: 2026-11-24. Due: **Mon 11/30/2026** (Code Club hackathon: demo video +
 - **Task 4:** Roster CSV parser (`src/lib/roster.ts`) and `import_roster` (`0004_roster.sql`).
 - **Task 5:** `src/lib/stats.ts` (attendance %, miss streak, slipping, turnout), `src/lib/csv.ts` (export with formula-injection protection), `src/lib/pin.ts` (scrypt-hashed kiosk PIN).
 
-## In progress: Tasks 6-8 written, e2e not run yet
+## Done (Tasks 6-11)
 
-- **Task 6:** Supabase clients, `src/proxy.ts`, login (Google + email link), My clubs, club shell, `npm run seed`, e2e helpers + `auth.spec.ts`.
-- **Task 7:** start meeting, kiosk lock (DB row, checked in `requireOfficer()`), PIN settings, end/exit kiosk with PIN, `kiosk-lock.spec.ts`.
-- **Task 8:** kiosk scan UI, register form with "Is this you?", No-ID name entry, retry queue (unit tested), `kiosk.spec.ts`.
-- All build and type-check; `npm test` green. **None of the e2e specs have run**, because there's no Supabase dev project yet. Expect some fixes once they do.
-- Next: Task 9 (meeting detail + CSV export), 10 (members, roster upload, chart, officers), 11 (create club, demo seed, README).
+- **Task 6:** Supabase clients, `src/proxy.ts`, login (Google + email link), My clubs, club shell, `npm run seed`.
+- **Task 7:** start meeting, kiosk lock (DB row, checked in `requireOfficer()`, Back button trapped), PIN settings, end/exit kiosk with PIN.
+- **Task 8:** kiosk scanning, register form with "Is this you?", No-ID name entry, retry queue.
+- **Task 9:** meeting detail, manual add/remove, CSV export (ID numbers opt-in).
+- **Task 10:** members table with stats and Slipping badge, members CSV, roster upload with preview, club tiles + turnout chart, officer list.
+- **Task 11:** `create_club` SQL function (`0005_create_club.sql`), Create club page (app admins only), `npm run seed -- --demo`.
+- Tests: `npm test` → 103 passing. `npm run test:e2e` → 31 passing against `club-check-in-dev`.
+- Dev Supabase project: `club-check-in-dev`. Migrations 0001-0005 are applied and recorded as versions 0001-0005, so `npx supabase db push` works once you `npx supabase login`.
+
+## What's left
+
+1. **README:** draft is in `README.md`, uncommitted, waiting on Alan's OK (intro especially).
+2. **Deploy (Task 11 step 5, Alan):** connect the repo to Vercel, set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`, add the Vercel URL + `/auth/callback` to Supabase redirect URLs.
+3. **Google sign-in (Alan):** OAuth client in Google Cloud, paste into Supabase → Providers → Google. Try your school account.
+4. **Real hardware run:** one meeting with the USB scanner and real IDs, export, open in Sheets.
+5. **UI polish pass** (kiosk legible from 6 feet, club home layout). Then README screenshots.
+6. **Handover dry run** on a fresh Supabase project, following the README.
+7. **Demo video**, make the repo public, submit.
+8. Small security follow-up: revoke `anon` EXECUTE on the SQL functions and pin `current_email()`'s search_path (Supabase advisor warnings; functions already reject non-officers). Optional: enforce "keep one advisor" in the DB too.
 
 ## Alan's setup (about 10 minutes)
 
