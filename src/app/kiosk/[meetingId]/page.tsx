@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
-import { KioskControls } from './KioskControls';
+import { Kiosk } from './Kiosk';
 
 type MeetingRow = {
   id: string;
@@ -43,21 +43,12 @@ export default async function KioskPage({ params }: PageProps<'/kiosk/[meetingId
     .eq('meeting_id', meeting.id);
 
   return (
-    <main className="flex flex-1 flex-col bg-white">
-      <header className="flex items-center justify-between border-b border-zinc-200 px-8 py-4">
-        <div>
-          <p className="text-xl font-semibold">{meeting.clubs.name}</p>
-          <p className="text-zinc-500">{meeting.title}</p>
-        </div>
-        <p className="text-right">
-          <span className="block text-4xl font-semibold tabular-nums">{count ?? 0}</span>
-          <span className="text-sm text-zinc-500">checked in</span>
-        </p>
-      </header>
-      <div className="flex flex-1 items-center justify-center p-8" />
-      <footer className="px-8 py-4">
-        <KioskControls meetingId={meeting.id} />
-      </footer>
-    </main>
+    <Kiosk
+      key={meeting.id}
+      meetingId={meeting.id}
+      clubName={meeting.clubs.name}
+      title={meeting.title}
+      initialCount={count ?? 0}
+    />
   );
 }
