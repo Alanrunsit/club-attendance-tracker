@@ -1,6 +1,6 @@
 # Club Check-In: build status
 
-_Updated: 2026-11-18. Due: **Mon 11/30/2026** (Code Club hackathon: demo video + GitHub repo)._
+_Updated: 2026-11-24. Due: **Mon 11/30/2026** (Code Club hackathon: demo video + GitHub repo)._
 
 ## Where things are
 
@@ -19,9 +19,13 @@ _Updated: 2026-11-18. Due: **Mon 11/30/2026** (Code Club hackathon: demo video +
 - **Task 4:** Roster CSV parser (`src/lib/roster.ts`) and `import_roster` (`0004_roster.sql`).
 - **Task 5:** `src/lib/stats.ts` (attendance %, miss streak, slipping, turnout), `src/lib/csv.ts` (export with formula-injection protection), `src/lib/pin.ts` (scrypt-hashed kiosk PIN).
 
-## Next: Task 6 (sign-in, app shell, seed)
+## In progress: Tasks 6-8 written, e2e not run yet
 
-Blocked on Alan creating the Supabase project (below). Tasks 6-11 all need it, because their tests are end-to-end against a real Supabase.
+- **Task 6:** Supabase clients, `src/proxy.ts`, login (Google + email link), My clubs, club shell, `npm run seed`, e2e helpers + `auth.spec.ts`.
+- **Task 7:** start meeting, kiosk lock (DB row, checked in `requireOfficer()`), PIN settings, end/exit kiosk with PIN, `kiosk-lock.spec.ts`.
+- **Task 8:** kiosk scan UI, register form with "Is this you?", No-ID name entry, retry queue (unit tested), `kiosk.spec.ts`.
+- All build and type-check; `npm test` green. **None of the e2e specs have run**, because there's no Supabase dev project yet. Expect some fixes once they do.
+- Next: Task 9 (meeting detail + CSV export), 10 (members, roster upload, chart, officers), 11 (create club, demo seed, README).
 
 ## Alan's setup (about 10 minutes)
 
