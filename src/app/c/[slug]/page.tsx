@@ -1,6 +1,10 @@
 import Link from 'next/link';
 import { requireOfficer } from '@/lib/auth';
 import { SCHOOL_TIME_ZONE } from '@/lib/csv';
+import { loadClubStats } from '@/lib/clubData';
+import { clubOverview } from '@/lib/members';
+import { turnoutByMeeting } from '@/lib/stats';
+import { TurnoutChart } from './TurnoutChart';
 import { defaultMeetingTitle } from '@/lib/meetings';
 import { resumeKiosk, startMeeting } from './actions';
 
@@ -38,6 +42,14 @@ export default async function ClubHomePage({ params }: PageProps<'/c/[slug]'>) {
     .limit(10)
     .returns<RecentMeeting[]>();
 
+  const { rows, meetings, checkins } = await loadClubStats(supabase, club.id);
+  const overview = clubOverview(rows.length, meetings, checkins);
+  const tiles = [
+    { id: 'members', label: 'Members', value: String(overview.members) },
+    { id: 'meetings', label: 'Meetings held', value: String(overview.meetingsHeld) },
+    { id: 'turnout', label: 'Average turnout', value: overview.avgTurnout === null ? '–' : String(overview.avgTurnout) },
+  ];
+
   return (
     <div className="space-y-8">
       <h1 className="text-2xl font-semibold">{club.name}</h1>
@@ -55,6 +67,17 @@ export default async function ClubHomePage({ params }: PageProps<'/c/[slug]'>) {
           </form>
         </section>
       ) : null}
+
+      <section className="grid gap-3 sm:grid-cols-3">
+        {tiles.map((t) => (
+          <div key={t.id} data-testid={`tile-${t.id}`} className="rounded-xl border border-zinc-200 bg-white p-5">
+            <p className="text-sm text-zinc-500">{t.label}</p>
+            <p className="mt-1 text-3xl font-semibold tabular-nums">{t.value}</p>
+          </div>
+        ))}
+      </section>
+
+      <TurnoutChart points={turnoutByMeeting(meetings, checkins)} />
 
       <section className="rounded-xl border border-zinc-200 bg-white p-5">
         <form action={startMeeting.bind(null, slug)} className="flex flex-wrap items-end gap-3">

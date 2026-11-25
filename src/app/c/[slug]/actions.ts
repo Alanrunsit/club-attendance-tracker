@@ -1,7 +1,9 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { requireOfficer } from '@/lib/auth';
+import { refresh } from 'next/cache';
+import { requireOfficer, type OfficerRole } from '@/lib/auth';
+import { canRemoveOfficer } from '@/lib/members';
 import { defaultMeetingTitle, type MeetingKind } from '@/lib/meetings';
 import { hashPin, isValidPin } from '@/lib/pin';
 import type { ServerSupabase } from '@/lib/supabase/server';
@@ -60,4 +62,34 @@ export async function setKioskPin(slug: string, _prev: FormState, formData: Form
   const { error } = await supabase.from('clubs').update({ kiosk_pin_hash: await hashPin(pin) }).eq('id', club.id);
   if (error) return { error: "Couldn't save the PIN. Try again." };
   return { ok: 'PIN saved.' };
+}
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// "Inviting" an officer = adding their email to the list. No email is sent.
+export async function addOfficer(slug: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  const { supabase, club, role } = await requireOfficer(slug);
+  if (role !== 'advisor') return { error: 'Only advisors can add officers.' };
+
+  const email = String(formData.get('email') ?? '').trim().toLowerCase();
+  const newRole = formData.get('role') === 'advisor' ? 'advisor' : 'officer';
+  if (!EMAIL.test(email)) return { error: 'That doesn’t look like an email address.' };
+
+  const { error } = await supabase.from('club_officers').insert({ club_id: club.id, email, role: newRole });
+  if (error) return { error: error.code === '23505' ? `${email} is already on the list.` : "Couldn't add them. Try again." };
+  refresh();
+  return { ok: `Added ${email}. They can sign in now.` };
+}
+
+export async function removeOfficer(slug: string, email: string): Promise<FormState> {
+  const { supabase, club, role } = await requireOfficer(slug);
+  if (role !== 'advisor') return { error: 'Only advisors can remove officers.' };
+
+  const { data: officers } = await supabase.from('club_officers').select('email, role').eq('club_id', club.id);
+  if (!canRemoveOfficer((officers ?? []) as { email: string; role: OfficerRole }[], email)) {
+    return { error: 'A club needs at least one advisor.' };
+  }
+  const { error } = await supabase.from('club_officers').delete().eq('club_id', club.id).eq('email', email);
+  if (error) return { error: "Couldn't remove them. Try again." };
+  refresh();
 }
