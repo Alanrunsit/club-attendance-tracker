@@ -32,7 +32,7 @@ _Updated: 2026-11-24. Due: **Mon 11/30/2026** (Code Club hackathon: demo video +
 
 ## What's left
 
-1. **README:** draft is in `README.md`, uncommitted, waiting on Alan's OK (intro especially).
+1. **README:** committed. Add screenshots after the polish pass.
 2. **Deploy (Task 11 step 5, Alan):** connect the repo to Vercel, set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`, add the Vercel URL + `/auth/callback` to Supabase redirect URLs.
 3. **Google sign-in (Alan):** OAuth client in Google Cloud, paste into Supabase → Providers → Google. Try your school account.
 4. **Real hardware run:** one meeting with the USB scanner and real IDs, export, open in Sheets.
