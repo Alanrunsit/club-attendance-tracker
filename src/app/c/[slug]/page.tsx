@@ -2,6 +2,10 @@ import { requireOfficer } from '@/lib/auth';
 import { defaultMeetingTitle } from '@/lib/meetings';
 import { resumeKiosk, startMeeting } from './actions';
 
+// Per-officer, per-request page: render it on the server for each request
+// instead of streaming a placeholder (Next 16 instant-navigation opt-out).
+export const instant = false;
+
 export default async function ClubHomePage({ params }: PageProps<'/c/[slug]'>) {
   const { slug } = await params;
   const { supabase, club } = await requireOfficer(slug);

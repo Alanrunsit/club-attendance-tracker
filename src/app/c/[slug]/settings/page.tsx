@@ -1,6 +1,10 @@
 import { requireOfficer } from '@/lib/auth';
 import { PinForm } from './PinForm';
 
+// Per-officer, per-request page: render it on the server for each request
+// instead of streaming a placeholder (Next 16 instant-navigation opt-out).
+export const instant = false;
+
 export default async function SettingsPage({ params, searchParams }: PageProps<'/c/[slug]/settings'>) {
   const { slug } = await params;
   const { needPin } = await searchParams;

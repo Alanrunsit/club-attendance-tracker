@@ -3,6 +3,10 @@ import { notFound, redirect } from 'next/navigation';
 import { requireUser } from '@/lib/auth';
 import { Kiosk } from './Kiosk';
 
+// Per-officer, per-request page: render it on the server for each request
+// instead of streaming a placeholder (Next 16 instant-navigation opt-out).
+export const instant = false;
+
 type MeetingRow = {
   id: string;
   title: string;

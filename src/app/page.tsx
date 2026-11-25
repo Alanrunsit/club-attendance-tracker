@@ -2,6 +2,10 @@ import Link from 'next/link';
 import { isAppAdmin, redirectIfKioskLocked, requireUser } from '@/lib/auth';
 import { TopBar } from '@/components/TopBar';
 
+// Per-officer, per-request page: render it on the server for each request
+// instead of streaming a placeholder (Next 16 instant-navigation opt-out).
+export const instant = false;
+
 type Row = { role: string; clubs: { name: string; slug: string } | null };
 
 // My clubs: every club this email is on the officer list for.

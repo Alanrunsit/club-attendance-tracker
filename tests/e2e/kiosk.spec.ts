@@ -73,7 +73,7 @@ test('No ID path finds a member by a messy name', async ({ page }) => {
 test('input is focused again after a card clears', async ({ page }) => {
   await scan(page, E2E.maya.code);
   await expect(page.getByText('Welcome back, Maya Chen.')).toBeVisible();
-  await page.locator('header').click(); // someone clicks elsewhere
+  await page.getByRole('banner').click(); // someone clicks elsewhere
   await expect(page.getByText('Welcome back, Maya Chen.')).toBeHidden({ timeout: 4000 });
   await expect(scanInput(page)).toBeFocused();
 });

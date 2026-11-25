@@ -87,6 +87,15 @@ export function Kiosk(props: { meetingId: string; clubName: string; title: strin
     };
   }, [supabase, meetingId, handleResult, showCard]);
 
+  // Trap the browser Back button. Next keeps the previous page mounted (hidden),
+  // so Back would show the club page without asking for the PIN.
+  useEffect(() => {
+    const trap = () => window.history.pushState(null, '', window.location.href);
+    trap();
+    window.addEventListener('popstate', trap);
+    return () => window.removeEventListener('popstate', trap);
+  }, []);
+
   // Keep the scan box focused whenever nothing else needs the keyboard.
   useEffect(() => {
     if (scanning) focusInput();
@@ -108,10 +117,10 @@ export function Kiosk(props: { meetingId: string; clubName: string; title: strin
   const shown = retrying ? RETRY_CARD : card;
 
   return (
-    <main className="flex min-h-screen flex-1 flex-col bg-white">
+    <div className="flex min-h-screen flex-1 flex-col bg-white">
       <header className="flex items-center justify-between border-b border-zinc-200 px-8 py-4">
         <div>
-          <p className="text-2xl font-semibold">{props.clubName}</p>
+          <h1 className="text-2xl font-semibold">{props.clubName}</h1>
           <p className="text-lg text-zinc-500">{props.title}</p>
         </div>
         <p className="text-right">
@@ -122,7 +131,7 @@ export function Kiosk(props: { meetingId: string; clubName: string; title: strin
         </p>
       </header>
 
-      <section className="flex flex-1 flex-col items-center justify-center gap-8 p-8">
+      <main className="flex flex-1 flex-col items-center justify-center gap-8 p-8">
         {mode.kind === 'register' && (
           <RegisterForm
             supabase={supabase}
@@ -179,11 +188,11 @@ export function Kiosk(props: { meetingId: string; clubName: string; title: strin
             )}
           </div>
         )}
-      </section>
+      </main>
 
       <footer className="px-8 py-4">
         <KioskControls meetingId={meetingId} onDialogChange={setDialogOpen} />
       </footer>
-    </main>
+    </div>
   );
 }

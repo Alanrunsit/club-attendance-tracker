@@ -35,7 +35,7 @@ function useIdleCancel(onCancel: () => void) {
   useEffect(() => {
     touch();
     return () => clearTimeout(timer.current);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
   return touch;
 }
 

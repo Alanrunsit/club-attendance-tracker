@@ -13,17 +13,29 @@ test('start meeting lands on the kiosk', async ({ page }) => {
   await resetE2E();
   await loginAs(page, E2E.officer);
   await startMeeting(page);
-  await expect(page.getByText(E2E.name)).toBeVisible();
+  await expect(page.getByRole('heading', { name: E2E.name })).toBeVisible();
+  await expect(page.getByLabel('Scan your ID')).toBeFocused();
 });
 
 test('while locked, other pages redirect to the kiosk', async ({ page }) => {
   await resetE2E();
   await loginAs(page, E2E.officer);
   const meetingId = await startMeeting(page);
-  await page.goto(`/c/${E2E.slug}/members`);
+  await page.goto(`/c/${E2E.slug}/settings`);
   await expect(page).toHaveURL(new RegExp(`/kiosk/${meetingId}$`));
   await page.goto('/');
   await expect(page).toHaveURL(new RegExp(`/kiosk/${meetingId}$`));
+});
+
+test('browser Back does not leave the kiosk', async ({ page }) => {
+  await resetE2E();
+  await loginAs(page, E2E.officer);
+  const meetingId = await startMeeting(page);
+  await page.goBack();
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`/kiosk/${meetingId}$`));
+  await expect(page.getByRole('heading', { name: E2E.name })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start meeting' })).toBeHidden();
 });
 
 test('wrong PIN keeps it locked; right PIN ends the meeting', async ({ page }) => {
@@ -35,7 +47,7 @@ test('wrong PIN keeps it locked; right PIN ends the meeting', async ({ page }) =
   await page.getByLabel('Officer PIN').fill('9999');
   await page.getByRole('button', { name: 'Confirm end meeting' }).click();
   await expect(page.getByText('Wrong PIN')).toBeVisible();
-  await page.goto(`/c/${E2E.slug}/members`);
+  await page.goto(`/c/${E2E.slug}/settings`);
   await expect(page).toHaveURL(new RegExp(`/kiosk/${meetingId}$`));
 
   await page.getByRole('button', { name: 'End meeting', exact: true }).click();

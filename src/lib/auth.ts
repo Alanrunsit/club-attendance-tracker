@@ -1,6 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { notFound, redirect } from 'next/navigation';
+import { connection } from 'next/server';
 import { createServerClient, type ServerSupabase } from './supabase/server';
 
 export type Club = { id: string; name: string; slug: string };
@@ -9,6 +10,7 @@ export type OfficerRole = 'advisor' | 'officer';
 // The signed-in officer, or a redirect to /login. Cached per request so the
 // layout and page share one lookup.
 export const requireUser = cache(async (): Promise<{ supabase: ServerSupabase; email: string }> => {
+  await connection(); // per-request: supabase checks token expiry against the clock
   const supabase = await createServerClient();
   const { data } = await supabase.auth.getClaims();
   const email = typeof data?.claims?.email === 'string' ? data.claims.email.toLowerCase() : null;
