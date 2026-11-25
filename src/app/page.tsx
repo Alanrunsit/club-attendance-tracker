@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { isAppAdmin, requireUser } from '@/lib/auth';
+import { isAppAdmin, redirectIfKioskLocked, requireUser } from '@/lib/auth';
 import { TopBar } from '@/components/TopBar';
 
 type Row = { role: string; clubs: { name: string; slug: string } | null };
@@ -7,6 +7,7 @@ type Row = { role: string; clubs: { name: string; slug: string } | null };
 // My clubs: every club this email is on the officer list for.
 export default async function MyClubsPage() {
   const { supabase, email } = await requireUser();
+  await redirectIfKioskLocked(supabase);
 
   const [{ data }, admin] = await Promise.all([
     supabase.from('club_officers').select('role, clubs(name, slug)').eq('email', email).returns<Row[]>(),

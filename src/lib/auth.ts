@@ -16,11 +16,20 @@ export const requireUser = cache(async (): Promise<{ supabase: ServerSupabase; e
   return { supabase, email };
 });
 
-// Every club page and layout calls this. 404 (not 403) for clubs you don't
-// run, so the URL doesn't confirm a club exists.
+// While an officer's laptop is in kiosk mode, every page except that kiosk
+// sends them back to it. The lock is a database row, so clearing cookies or
+// local storage can't get around it (signing out drops all access anyway).
+export async function redirectIfKioskLocked(supabase: ServerSupabase): Promise<void> {
+  const { data } = await supabase.from('kiosk_locks').select('meeting_id').maybeSingle();
+  if (data) redirect(`/kiosk/${data.meeting_id}`);
+}
+
+// Every club page, layout, and club server action calls this. 404 (not 403)
+// for clubs you don't run, so the URL doesn't confirm a club exists.
 export const requireOfficer = cache(
   async (slug: string): Promise<{ supabase: ServerSupabase; club: Club; role: OfficerRole; email: string }> => {
     const { supabase, email } = await requireUser();
+    await redirectIfKioskLocked(supabase);
 
     const { data: club } = await supabase.from('clubs').select('id, name, slug').eq('slug', slug).maybeSingle();
     if (!club) notFound();
