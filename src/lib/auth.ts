@@ -26,27 +26,35 @@ export async function redirectIfKioskLocked(supabase: ServerSupabase): Promise<v
   if (data) redirect(`/kiosk/${data.meeting_id}`);
 }
 
+export type Officer = { supabase: ServerSupabase; club: Club; role: OfficerRole; email: string };
+
+// The club and your role in it, or null if the club doesn't exist or you
+// don't run it. Still redirects signed-out and kiosk-locked browsers.
+export const findOfficer = cache(async (slug: string): Promise<Officer | null> => {
+  const { supabase, email } = await requireUser();
+  await redirectIfKioskLocked(supabase);
+
+  const { data: club } = await supabase.from('clubs').select('id, name, slug').eq('slug', slug).maybeSingle();
+  if (!club) return null;
+
+  const { data: officer } = await supabase
+    .from('club_officers')
+    .select('role')
+    .eq('club_id', club.id)
+    .eq('email', email)
+    .maybeSingle();
+  if (!officer) return null;
+
+  return { supabase, club, role: officer.role as OfficerRole, email };
+});
+
 // Every club page, layout, and club server action calls this. 404 (not 403)
 // for clubs you don't run, so the URL doesn't confirm a club exists.
-export const requireOfficer = cache(
-  async (slug: string): Promise<{ supabase: ServerSupabase; club: Club; role: OfficerRole; email: string }> => {
-    const { supabase, email } = await requireUser();
-    await redirectIfKioskLocked(supabase);
-
-    const { data: club } = await supabase.from('clubs').select('id, name, slug').eq('slug', slug).maybeSingle();
-    if (!club) notFound();
-
-    const { data: officer } = await supabase
-      .from('club_officers')
-      .select('role')
-      .eq('club_id', club.id)
-      .eq('email', email)
-      .maybeSingle();
-    if (!officer) notFound();
-
-    return { supabase, club, role: officer.role as OfficerRole, email };
-  },
-);
+export const requireOfficer = cache(async (slug: string): Promise<Officer> => {
+  const officer = await findOfficer(slug);
+  if (!officer) notFound();
+  return officer;
+});
 
 export async function isAppAdmin(supabase: ServerSupabase, email: string): Promise<boolean> {
   const { data } = await supabase.from('app_admins').select('email').eq('email', email).maybeSingle();

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { meetingCsvFilename, toCsv } from './csv';
+import { meetingCsv, meetingCsvFilename, schoolDateTime, toCsv } from './csv';
 
 describe('toCsv', () => {
   test('quotes commas, quotes, and newlines; CRLF line endings', () => {
@@ -19,5 +19,39 @@ describe('meetingCsvFilename', () => {
     expect(meetingCsvFilename('code-club', '2026-10-30T02:00:00Z', 'Weekly Meeting!')).toBe(
       'code-club-2026-10-29-weekly-meeting.csv',
     );
+  });
+});
+
+describe('schoolDateTime', () => {
+  test('YYYY-MM-DD HH:MM in the school time zone, 24-hour', () => {
+    expect(schoolDateTime('2026-10-29T19:05:00Z')).toBe('2026-10-29 15:05');
+    expect(schoolDateTime('2026-10-30T02:00:00Z')).toBe('2026-10-29 22:00');
+  });
+});
+
+describe('meetingCsv', () => {
+  const rows = [
+    { first_name: 'Maya', last_name: 'Chen', grade: 10, id_code: '00123', checked_in_at: '2026-10-29T19:05:00Z', method: 'scan' as const },
+    { first_name: 'Sam', last_name: 'Patel', grade: null, id_code: null, checked_in_at: '2026-10-29T19:07:00Z', method: 'name' as const },
+  ];
+
+  test('fixed columns, no ID numbers by default', () => {
+    expect(meetingCsv(rows, false)).toBe(
+      'First Name,Last Name,Grade,Checked In At,Method\r\n' +
+        'Maya,Chen,10,2026-10-29 15:05,scan\r\n' +
+        'Sam,Patel,Guest,2026-10-29 15:07,name\r\n',
+    );
+  });
+
+  test('ID Number goes last when asked for, leading zeros kept', () => {
+    const csv = meetingCsv(rows, true);
+    expect(csv.split('\r\n')[0]).toBe('First Name,Last Name,Grade,Checked In At,Method,ID Number');
+    expect(csv.split('\r\n')[1]).toBe('Maya,Chen,10,2026-10-29 15:05,scan,00123');
+    expect(csv.split('\r\n')[2]).toBe('Sam,Patel,Guest,2026-10-29 15:07,name,');
+  });
+
+  test('sorted by last name, then first name', () => {
+    const csv = meetingCsv([rows[1], rows[0]], false);
+    expect(csv.split('\r\n')[1]).toMatch(/^Maya,Chen/);
   });
 });

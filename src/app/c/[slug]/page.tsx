@@ -1,10 +1,23 @@
+import Link from 'next/link';
 import { requireOfficer } from '@/lib/auth';
+import { SCHOOL_TIME_ZONE } from '@/lib/csv';
 import { defaultMeetingTitle } from '@/lib/meetings';
 import { resumeKiosk, startMeeting } from './actions';
 
 // Per-officer, per-request page: render it on the server for each request
 // instead of streaming a placeholder (Next 16 instant-navigation opt-out).
 export const instant = false;
+
+type RecentMeeting = {
+  id: string;
+  title: string;
+  kind: 'meeting' | 'event';
+  opened_at: string;
+  closed_at: string | null;
+  checkins: { count: number }[];
+};
+
+const day = new Intl.DateTimeFormat('en-US', { timeZone: SCHOOL_TIME_ZONE, weekday: 'short', month: 'short', day: 'numeric' });
 
 export default async function ClubHomePage({ params }: PageProps<'/c/[slug]'>) {
   const { slug } = await params;
@@ -16,6 +29,14 @@ export default async function ClubHomePage({ params }: PageProps<'/c/[slug]'>) {
     .eq('club_id', club.id)
     .is('closed_at', null)
     .maybeSingle();
+
+  const { data: recent } = await supabase
+    .from('meetings')
+    .select('id, title, kind, opened_at, closed_at, checkins(count)')
+    .eq('club_id', club.id)
+    .order('opened_at', { ascending: false })
+    .limit(10)
+    .returns<RecentMeeting[]>();
 
   return (
     <div className="space-y-8">
@@ -63,6 +84,33 @@ export default async function ClubHomePage({ params }: PageProps<'/c/[slug]'>) {
         </form>
         {open && (
           <p className="mt-3 text-sm text-zinc-500">Starting a new meeting ends &ldquo;{open.title}&rdquo; first.</p>
+        )}
+      </section>
+
+      <section>
+        <h2 className="text-lg font-medium">Recent meetings</h2>
+        {!recent?.length ? (
+          <p className="mt-3 text-zinc-500">No meetings yet. Start one above.</p>
+        ) : (
+          <ul className="mt-3 divide-y divide-zinc-100 rounded-xl border border-zinc-200 bg-white">
+            {recent.map((m) => (
+              <li key={m.id}>
+                <Link href={`/c/${slug}/meetings/${m.id}`} className="flex items-center justify-between px-5 py-3 hover:bg-zinc-50">
+                  <span>
+                    <span className="font-medium">{m.title}</span>
+                    <span className="ml-3 text-sm text-zinc-500">{day.format(new Date(m.opened_at))}</span>
+                    {m.kind === 'event' && (
+                      <span className="ml-2 rounded-full bg-violet-100 px-2 py-0.5 text-xs text-violet-900">Event</span>
+                    )}
+                    {!m.closed_at && (
+                      <span className="ml-2 rounded-full bg-green-100 px-2 py-0.5 text-xs text-green-900">Open</span>
+                    )}
+                  </span>
+                  <span className="tabular-nums text-zinc-600">{m.checkins[0]?.count ?? 0}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         )}
       </section>
     </div>
