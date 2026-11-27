@@ -1,7 +1,7 @@
 'use client';
 
 import { useActionState, useState, useTransition } from 'react';
-import { btn, field, label } from '@/components/ui';
+import { DrawnCheck, Spinner, btn, field, label } from '@/components/ui';
 import { addOfficer, removeOfficer } from '../actions';
 
 export function AddOfficerForm({ slug }: { slug: string }) {
@@ -32,15 +32,17 @@ export function AddOfficerForm({ slug }: { slug: string }) {
         </select>
       </div>
       <button disabled={pending} className={btn.dark}>
+        {pending && <Spinner />}
         {pending ? 'Adding…' : 'Add'}
       </button>
       {state?.ok && (
-        <p role="status" className="w-full text-sm text-go-ink">
+        <p role="status" className="animate-fade-up flex w-full items-center gap-2 text-sm font-medium text-go-ink">
+          <DrawnCheck />
           {state.ok}
         </p>
       )}
       {state?.error && (
-        <p role="alert" className="w-full text-sm text-stop-ink">
+        <p role="alert" className="flood-nudge w-full text-sm text-stop-ink">
           {state.error}
         </p>
       )}

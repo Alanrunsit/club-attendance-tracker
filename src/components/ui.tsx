@@ -2,15 +2,19 @@
 // can both use them without an extra wrapper.
 
 const btnBase =
-  'inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50';
+  'inline-flex items-center justify-center gap-2 rounded-lg font-medium select-none transition-[background-color,border-color,color,box-shadow,transform] duration-150 ease-out active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50';
+// Filled buttons lift a little on hover, like something you can press.
+const lift = 'shadow-[0_1px_0_oklch(1_0_0/0.15)_inset,0_1px_2px_oklch(0.3_0.02_70/0.12)] hover:-translate-y-px hover:shadow-raised active:translate-y-0';
 
 export const btn = {
-  primary: `${btnBase} bg-accent px-4 py-2 text-surface hover:bg-accent-hover`,
-  dark: `${btnBase} bg-ink px-4 py-2 text-surface hover:bg-ink-2`,
+  primary: `${btnBase} ${lift} bg-accent px-4 py-2 text-surface hover:bg-accent-hover`,
+  go: `${btnBase} ${lift} bg-go px-4 py-2 text-surface hover:bg-go-ink`,
+  dark: `${btnBase} ${lift} bg-ink px-4 py-2 text-surface hover:bg-ink-2`,
   secondary: `${btnBase} border border-line-strong bg-surface px-4 py-2 text-ink hover:border-ink-3 hover:bg-sunken`,
   ghost: `${btnBase} px-3 py-2 text-ink-2 hover:bg-sunken hover:text-ink`,
   danger: `${btnBase} px-2 py-1 text-sm text-ink-3 hover:bg-stop-soft hover:text-stop-ink`,
   lg: 'px-5 py-2.5 text-base',
+  xl: 'px-6 py-3.5 text-lg rounded-xl',
 };
 
 export const field =
@@ -62,6 +66,44 @@ export function Avatar({ name, className = 'size-7 text-xs' }: { name: string; c
       style={{ background: `oklch(0.93 0.045 ${h})`, color: `oklch(0.38 0.09 ${h})` }}
     >
       {initials}
+    </span>
+  );
+}
+
+// Small spinner for buttons that are waiting on the server.
+export function Spinner({ className = 'size-4' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden className={`spin ${className}`}>
+      <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2" />
+      <path d="M14 8a6 6 0 0 0-6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+// The kiosk's check, drawn in. Used for small "done" moments outside the kiosk.
+export function DrawnCheck({ className = 'size-5' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden className={`check-pop ${className}`}>
+      <circle cx="10" cy="10" r="10" className="fill-go" />
+      <path d="M5.8 10.4l2.7 2.7 5.7-6.2" pathLength={1} fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="draw-path stroke-surface" />
+    </svg>
+  );
+}
+
+// Overlapping faces for "who came". Shows up to `max`, then "+N".
+export function AvatarStack({ names, total, max = 5, size = 'size-7 text-[10px]' }: { names: string[]; total: number; max?: number; size?: string }) {
+  const shown = names.slice(0, max);
+  const extra = total - shown.length;
+  return (
+    <span className="flex items-center" aria-hidden>
+      {shown.map((n, i) => (
+        <Avatar key={`${n}-${i}`} name={n} className={`${size} -ml-2 ring-2 ring-surface first:ml-0`} />
+      ))}
+      {extra > 0 && (
+        <span className={`${size} -ml-2 inline-flex items-center justify-center rounded-full bg-sunken font-semibold text-ink-2 ring-2 ring-surface`}>
+          +{extra}
+        </span>
+      )}
     </span>
   );
 }

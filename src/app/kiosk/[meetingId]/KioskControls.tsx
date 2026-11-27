@@ -66,6 +66,7 @@ function PinDialog({ meetingId, mode, onCancel }: { meetingId: string; mode: 'en
   const fn = mode === 'end' ? endMeeting : unlockKiosk;
   const [state, action, pending] = useActionState<PinState, FormData>(fn.bind(null, meetingId), undefined);
   const label = mode === 'end' ? 'end meeting' : 'exit kiosk';
+  const [attempt, setAttempt] = useState(0); // replays the wrong-PIN shake
 
   return (
     <div
@@ -75,7 +76,7 @@ function PinDialog({ meetingId, mode, onCancel }: { meetingId: string; mode: 'en
       aria-labelledby="pin-title"
       onKeyDown={(e) => e.key === 'Escape' && onCancel()}
     >
-      <form action={action} className="animate-fade-up w-full max-w-sm rounded-2xl bg-surface p-7 text-left shadow-float">
+      <form action={action} onSubmit={() => setAttempt((n) => n + 1)} className="animate-fade-up w-full max-w-sm rounded-2xl bg-surface p-7 text-left shadow-float">
         <h2 id="pin-title" className="text-xl font-semibold tracking-tight">
           {mode === 'end' ? 'End this meeting?' : 'Leave kiosk mode?'}
         </h2>
@@ -87,32 +88,34 @@ function PinDialog({ meetingId, mode, onCancel }: { meetingId: string; mode: 'en
         <label htmlFor="kiosk-pin" className="mt-5 block text-sm font-medium">
           Officer PIN
         </label>
-        <input
-          id="kiosk-pin"
-          name="pin"
-          type="password"
-          inputMode="numeric"
-          maxLength={4}
-          autoFocus
-          autoComplete="off"
-          data-pin-input
-          className={`mt-1.5 w-full rounded-xl border-2 bg-surface px-3 py-3 text-center font-mono text-3xl tracking-[0.6em] focus:border-accent focus:outline-none ${
-            state?.error ? 'border-stop' : 'border-line-strong'
-          }`}
-        />
+        <div key={state?.error ? attempt : 'ok'} className={state?.error ? 'flood-nudge' : ''}>
+          <input
+            id="kiosk-pin"
+            name="pin"
+            type="password"
+            inputMode="numeric"
+            maxLength={4}
+            autoFocus
+            autoComplete="off"
+            data-pin-input
+            className={`mt-1.5 w-full rounded-xl border-2 bg-surface px-3 py-3 text-center font-mono text-3xl tracking-[0.6em] focus:border-accent focus:outline-none ${
+              state?.error ? 'border-stop' : 'border-line-strong'
+            }`}
+          />
+        </div>
         {state?.error && <p className="mt-2 text-sm font-medium text-stop-ink">{state.error}</p>}
         <div className="mt-6 flex gap-2">
           <button
             type="button"
             onClick={onCancel}
-            className="flex-1 rounded-lg border border-line-strong px-3 py-2.5 font-medium transition-colors hover:bg-sunken"
+            className="flex-1 rounded-lg border border-line-strong px-3 py-2.5 font-medium transition-[background-color,transform] duration-150 select-none hover:bg-sunken active:scale-[0.97]"
           >
             Cancel
           </button>
           <button
             disabled={pending}
             aria-label={`Confirm ${label}`}
-            className={`flex-1 rounded-lg px-3 py-2.5 font-medium text-surface transition-colors disabled:opacity-50 ${
+            className={`flex-1 rounded-lg px-3 py-2.5 font-medium text-surface transition-[background-color,transform] duration-150 select-none active:scale-[0.97] disabled:opacity-50 ${
               mode === 'end' ? 'bg-stop hover:bg-stop-ink' : 'bg-ink hover:bg-ink-2'
             }`}
           >

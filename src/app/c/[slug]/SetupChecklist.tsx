@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { eyebrow, panel } from '@/components/ui';
+import { panel } from '@/components/ui';
 
 export type SetupStep = {
   id: string;
@@ -10,83 +10,83 @@ export type SetupStep = {
   action?: { href: string; label: string };
 };
 
-// First-run guide on club home. Ticks off as each step is done and goes away
-// once the required ones are.
+// First-run guide on club home, kept to one slim row so hosting stays the
+// main thing. Shows each step as a chip and only explains the next one. Goes
+// away once the required steps are done.
 export function SetupChecklist({ steps }: { steps: SetupStep[] }) {
   const done = steps.filter((s) => s.done).length;
   const next = steps.find((s) => !s.done);
+  const R = 9;
+  const C = 2 * Math.PI * R;
   return (
-    <section aria-labelledby="setup-title" className={`${panel} overflow-hidden`}>
-      <div className="flex flex-wrap items-end justify-between gap-3 px-6 pt-5 pb-4">
+    <section aria-labelledby="setup-title" className={`${panel} flex flex-col gap-4 px-5 py-4 lg:flex-row lg:items-center lg:gap-6`}>
+      <div className="flex shrink-0 items-center gap-3">
+        <svg viewBox="0 0 24 24" className="size-9 -rotate-90" aria-hidden>
+          <circle cx="12" cy="12" r={R} fill="none" strokeWidth="3" className="stroke-sunken" />
+          <circle
+            cx="12"
+            cy="12"
+            r={R}
+            fill="none"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeDasharray={C}
+            strokeDashoffset={C * (1 - done / steps.length)}
+            className="stroke-go transition-[stroke-dashoffset] duration-700 ease-out"
+          />
+        </svg>
         <div>
-          <p className={eyebrow}>Getting started</p>
-          <h2 id="setup-title" className="mt-1 text-lg font-semibold tracking-tight">
-            Get your club ready for check-in
+          <h2 id="setup-title" className="text-sm font-semibold">
+            Finish setup
           </h2>
-        </div>
-        <div className="flex items-center gap-3 text-sm text-ink-2">
-          <span className="tabular-nums">
+          <p className="text-xs text-ink-3 tabular-nums">
             {done} of {steps.length} done
-          </span>
-          <span className="h-1.5 w-28 overflow-hidden rounded-full bg-sunken" aria-hidden>
-            <span
-              className="block h-full rounded-full bg-go transition-[width] duration-500 ease-out"
-              style={{ width: `${(done / steps.length) * 100}%` }}
-            />
-          </span>
+          </p>
         </div>
       </div>
-      <ol className="grid border-t border-line md:grid-cols-4">
-        {steps.map((s, i) => {
-          const isNext = s === next;
-          return (
-            <li
-              key={s.id}
-              data-testid={`setup-${s.id}`}
-              data-done={s.done || undefined}
-              className={`relative flex flex-col gap-2 border-line px-6 py-5 not-last:border-b md:not-last:border-r md:not-last:border-b-0 ${
-                isNext ? 'bg-accent-soft/60' : ''
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                {s.done ? (
-                  <span className="flex size-6 items-center justify-center rounded-full bg-go text-surface" aria-hidden>
-                    <svg viewBox="0 0 16 16" className="size-3.5">
-                      <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </span>
-                ) : (
-                  <span
-                    className={`flex size-6 items-center justify-center rounded-full border-2 text-xs font-semibold tabular-nums ${
-                      isNext ? 'border-accent text-accent-ink' : 'border-line-strong text-ink-3'
-                    }`}
-                    aria-hidden
-                  >
-                    {i + 1}
-                  </span>
-                )}
-                <h3 className={`font-medium ${s.done ? 'text-ink-2 line-through decoration-ink-3/50' : ''}`}>
-                  {s.title}
-                  <span className="sr-only">{s.done ? ' (done)' : ' (to do)'}</span>
-                </h3>
-                {s.optional && !s.done && <span className="text-xs text-ink-3">Optional</span>}
-              </div>
-              <p className="text-sm text-ink-2">{s.body}</p>
-              {!s.done && s.action && (
-                <Link
-                  href={s.action.href}
-                  className={`mt-auto inline-flex w-fit items-center gap-1 pt-1 text-sm font-medium ${
-                    isNext ? 'text-accent-ink hover:underline' : 'text-ink-2 hover:text-ink hover:underline'
-                  } underline-offset-4`}
-                >
-                  {s.action.label}
-                  <span aria-hidden>→</span>
-                </Link>
-              )}
-            </li>
-          );
-        })}
+
+      <ol className="flex flex-wrap gap-1.5">
+        {steps.map((s, i) => (
+          <li
+            key={s.id}
+            data-testid={`setup-${s.id}`}
+            data-done={s.done || undefined}
+            className={`flex items-center gap-1.5 rounded-full py-1 pr-3 pl-1 text-sm ${
+              s.done ? 'text-ink-3' : s === next ? 'bg-accent-soft font-medium text-accent-ink' : 'bg-sunken text-ink-2'
+            }`}
+          >
+            {s.done ? (
+              <span className="flex size-5 items-center justify-center rounded-full bg-go-soft text-go-ink" aria-hidden>
+                <svg viewBox="0 0 16 16" className="size-3">
+                  <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
+            ) : (
+              <span
+                className={`flex size-5 items-center justify-center rounded-full text-[11px] font-semibold tabular-nums ${
+                  s === next ? 'bg-accent text-surface' : 'bg-surface text-ink-3'
+                }`}
+                aria-hidden
+              >
+                {i + 1}
+              </span>
+            )}
+            <span className={s.done ? 'line-through decoration-ink-3/40' : ''}>{s.title}</span>
+            <span className="sr-only">{s.done ? ' (done)' : s.optional ? ' (optional)' : ' (to do)'}</span>
+          </li>
+        ))}
       </ol>
+
+      {next && (
+        <p className="min-w-0 text-sm text-ink-2 lg:ml-auto lg:max-w-sm lg:text-right">
+          {next.body}{' '}
+          {next.action && (
+            <Link href={next.action.href} className="font-medium whitespace-nowrap text-accent-ink underline-offset-4 hover:underline">
+              {next.action.label} →
+            </Link>
+          )}
+        </p>
+      )}
     </section>
   );
 }

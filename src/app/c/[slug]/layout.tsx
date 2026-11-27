@@ -8,14 +8,19 @@ export const instant = false;
 
 export default async function ClubLayout({ children, params }: LayoutProps<'/c/[slug]'>) {
   const { slug } = await params;
-  const { club, email } = await requireOfficer(slug);
+  const { supabase, club, email } = await requireOfficer(slug);
+  const { count: live } = await supabase
+    .from('meetings')
+    .select('id', { count: 'exact', head: true })
+    .eq('club_id', club.id)
+    .is('closed_at', null);
 
   return (
     <>
-      <TopBar email={email}>
-        <ClubNav slug={slug} clubName={club.name} />
+      <TopBar email={email} title={club.name}>
+        <ClubNav slug={slug} clubName={club.name} live={(live ?? 0) > 0} />
       </TopBar>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-6 pt-8 pb-16">{children}</main>
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-16 sm:px-6 sm:pt-8">{children}</main>
     </>
   );
 }

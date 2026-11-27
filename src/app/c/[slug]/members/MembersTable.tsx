@@ -6,14 +6,14 @@ import { normalizeName } from '@/lib/normalize';
 import { sortMemberRows, type Mark, type MemberTableRow, type SortDir, type SortKey } from '@/lib/members';
 import { Avatar, field, panel } from '@/components/ui';
 
-const COLUMNS: { key: SortKey | null; label: string; firstDir: SortDir; className: string }[] = [
-  { key: 'name', label: 'Name', firstDir: 'asc', className: 'pl-5' },
-  { key: 'grade', label: 'Grade', firstDir: 'asc', className: '' },
+const COLUMNS: { key: SortKey | null; label: string; short?: string; firstDir: SortDir; className: string }[] = [
+  { key: 'name', label: 'Name', firstDir: 'asc', className: 'pl-4 sm:pl-5' },
+  { key: 'grade', label: 'Grade', firstDir: 'asc', className: 'hidden sm:table-cell' },
   { key: null, label: 'Last 8 meetings', firstDir: 'desc', className: 'hidden md:table-cell' },
   { key: 'pct', label: 'Attendance', firstDir: 'desc', className: '' },
   { key: 'attended', label: 'Attended', firstDir: 'desc', className: 'hidden lg:table-cell' },
   { key: 'lastSeen', label: 'Last seen', firstDir: 'desc', className: 'hidden sm:table-cell' },
-  { key: 'missStreak', label: 'Missed in a row', firstDir: 'desc', className: 'pr-5' },
+  { key: 'missStreak', label: 'Missed in a row', short: 'Missed', firstDir: 'desc', className: 'pr-4 sm:pr-5' },
 ];
 
 const date = new Intl.DateTimeFormat('en-US', { timeZone: SCHOOL_TIME_ZONE, month: 'short', day: 'numeric' });
@@ -55,7 +55,7 @@ export function MembersTable({
 
   return (
     <section aria-label="Member attendance" className={`${panel} overflow-hidden`}>
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
         <div className="flex rounded-lg bg-sunken p-1 text-sm" role="group" aria-label="Show">
           {[
             { id: 'all' as const, label: 'Everyone', n: rows.length },
@@ -81,7 +81,7 @@ export function MembersTable({
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Find a member"
           aria-label="Find a member"
-          className={`${field} max-w-60 py-1.5 text-sm`}
+          className={`${field} py-1.5 text-sm sm:max-w-60`}
         />
       </div>
       <div className="overflow-x-auto">
@@ -106,7 +106,14 @@ export function MembersTable({
                       }
                       className={`inline-flex items-center gap-1 uppercase transition-colors hover:text-ink ${sort.key === c.key ? 'text-ink' : ''}`}
                     >
-                      {c.label}
+                      {c.short ? (
+                        <>
+                          <span className="sm:hidden">{c.short}</span>
+                          <span className="hidden sm:inline">{c.label}</span>
+                        </>
+                      ) : (
+                        c.label
+                      )}
                       <span aria-hidden className={sort.key === c.key ? '' : 'invisible'}>
                         {sort.dir === 'asc' ? '↑' : '↓'}
                       </span>
@@ -121,10 +128,10 @@ export function MembersTable({
           <tbody>
             {visible.map((r) => (
               <tr key={r.student_id} className="border-t border-line transition-colors hover:bg-sunken/60">
-                <td className="py-2.5 pr-3 pl-5">
+                <td className="py-2.5 pr-3 pl-4 sm:pl-5">
                   <span className="flex items-center gap-3">
                     <Avatar name={`${r.first_name} ${r.last_name}`} />
-                    <span className="font-medium whitespace-nowrap">
+                    <span className="font-medium sm:whitespace-nowrap">
                       {r.first_name} {r.last_name}
                     </span>
                     {r.slipping && (
@@ -132,21 +139,21 @@ export function MembersTable({
                         <svg viewBox="0 0 12 12" aria-hidden className="size-3">
                           <path d="M2 3.5l3.5 4 2-2L10 9m0 0V6m0 3H7" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
-                        Slipping
+                        <span className="sr-only sm:not-sr-only">Slipping</span>
                       </span>
                     )}
                   </span>
                 </td>
-                <td className="px-3 py-2.5 text-ink-2 tabular-nums">{r.grade ?? 'Guest'}</td>
+                <td className="hidden px-3 py-2.5 text-ink-2 tabular-nums sm:table-cell">{r.grade ?? 'Guest'}</td>
                 <td className="hidden px-3 py-2.5 md:table-cell">
                   <Dots marks={history[r.student_id] ?? []} meetings={historyMeetings} slipping={r.slipping} />
                 </td>
                 <td className="px-3 py-2.5">
                   <span className="flex items-center gap-2.5">
-                    <span className="h-1.5 w-16 overflow-hidden rounded-full bg-sunken" aria-hidden>
+                    <span className="hidden h-1.5 w-16 overflow-hidden rounded-full bg-sunken sm:block" aria-hidden>
                       {r.pct !== null && (
                         <span
-                          className={`block h-full rounded-full ${r.slipping ? 'bg-stop' : 'bg-accent'}`}
+                          className={`meter-fill block h-full rounded-full ${r.slipping ? 'bg-stop' : 'bg-accent'}`}
                           style={{ width: `${r.pct}%` }}
                         />
                       )}
@@ -158,7 +165,7 @@ export function MembersTable({
                 <td className="hidden px-3 py-2.5 whitespace-nowrap text-ink-2 sm:table-cell">
                   {r.lastSeen ? date.format(new Date(r.lastSeen)) : 'Never'}
                 </td>
-                <td className={`py-2.5 pr-5 pl-3 tabular-nums ${r.slipping ? 'font-semibold text-stop-ink' : 'text-ink-2'}`}>
+                <td className={`py-2.5 pr-4 pl-3 tabular-nums sm:pr-5 ${r.slipping ? 'font-semibold text-stop-ink' : 'text-ink-2'}`}>
                   {r.missStreak}
                 </td>
               </tr>

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useActionState } from 'react';
-import { btn, field, label } from '@/components/ui';
+import { DrawnCheck, Spinner, btn, field, label } from '@/components/ui';
 import { setKioskPin } from '../actions';
 
 export function PinForm({ slug, afterSave }: { slug: string; afterSave: string | null }) {
@@ -26,13 +26,12 @@ export function PinForm({ slug, afterSave }: { slug: string; afterSave: string |
         />
       </div>
       <button disabled={pending} className={btn.primary}>
+        {pending && <Spinner />}
         {pending ? 'Saving…' : 'Save PIN'}
       </button>
       {state?.ok && (
-        <p role="status" className="flex w-full items-center gap-2 text-sm text-go-ink">
-          <svg viewBox="0 0 16 16" aria-hidden className="check-pop size-4">
-            <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+        <p role="status" className="animate-fade-up flex w-full flex-wrap items-center gap-2 text-sm font-medium text-go-ink">
+          <DrawnCheck />
           {state.ok}
           {afterSave && (
             <Link href={afterSave} className="font-medium text-accent-ink underline-offset-4 hover:underline">
@@ -42,7 +41,7 @@ export function PinForm({ slug, afterSave }: { slug: string; afterSave: string |
         </p>
       )}
       {state?.error && (
-        <p role="alert" className="w-full text-sm text-stop-ink">
+        <p role="alert" className="flood-nudge w-full text-sm text-stop-ink">
           {state.error}
         </p>
       )}

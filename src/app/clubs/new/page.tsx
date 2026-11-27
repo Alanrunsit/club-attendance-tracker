@@ -16,7 +16,7 @@ export default async function NewClubPage() {
   return (
     <>
       <TopBar email={email} />
-      <main className="mx-auto w-full max-w-xl flex-1 px-6 pt-10 pb-16">
+      <main className="mx-auto w-full max-w-xl flex-1 px-4 pt-8 pb-16 sm:px-6 sm:pt-10">
         <h1 className="display text-3xl font-semibold">Create a club</h1>
         <p className="mt-2 text-ink-2">
           You&apos;ll be its first advisor. Next you&apos;ll set a kiosk PIN, then add other officers by email.

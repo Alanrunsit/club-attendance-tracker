@@ -36,8 +36,10 @@ export default async function SettingsPage({ params, searchParams }: PageProps<'
 
   return (
     <div className="max-w-5xl">
-      <h1 className="display text-3xl font-semibold">Settings</h1>
-      <p className="mt-1.5 text-ink-2">Who can run {club.name}, and how the kiosk is locked.</p>
+      <div className="rise">
+        <h1 className="display text-3xl font-semibold">Settings</h1>
+        <p className="mt-1.5 text-ink-2">Who can run {club.name}, and how the kiosk is locked.</p>
+      </div>
 
       <div className="mt-8">
         <Row
@@ -80,17 +82,22 @@ export default async function SettingsPage({ params, searchParams }: PageProps<'
               <tbody>
                 {officers.map((o) => (
                   <tr key={o.email} className="group border-t border-line first:border-t-0">
-                    <td className="py-3 pr-3 pl-5">
+                    <td className="py-3 pr-3 pl-4 sm:pl-5">
                       <span className="flex items-center gap-3">
                         <Avatar name={o.email.split('@')[0].replace(/[._-]+/g, ' ')} />
-                        <span className="min-w-0 truncate font-medium">{o.email}</span>
-                        {o.email === email && <span className="text-ink-3">(you)</span>}
+                        <span className="min-w-0">
+                          <span className="font-medium break-all">{o.email}</span>
+                          {o.email === email && <span className="ml-1.5 text-ink-3">(you)</span>}
+                          <span className="mt-0.5 block sm:hidden">
+                            <Pill tone={o.role === 'advisor' ? 'accent' : 'neutral'}>{o.role}</Pill>
+                          </span>
+                        </span>
                       </span>
                     </td>
-                    <td className="px-3 py-3">
+                    <td className="hidden px-3 py-3 sm:table-cell">
                       <Pill tone={o.role === 'advisor' ? 'accent' : 'neutral'}>{o.role}</Pill>
                     </td>
-                    <td className="py-3 pr-5 pl-3 text-right">
+                    <td className="py-3 pr-4 pl-3 text-right sm:pr-5">
                       {role === 'advisor' && canRemoveOfficer(officers, o.email) && (
                         <RemoveOfficerButton slug={slug} email={o.email} />
                       )}
@@ -99,7 +106,7 @@ export default async function SettingsPage({ params, searchParams }: PageProps<'
                 ))}
               </tbody>
             </table>
-            <div className="border-t border-line bg-paper px-5 py-4">
+            <div className="border-t border-line bg-paper px-4 py-4 sm:px-5">
               {role === 'advisor' ? (
                 <AddOfficerForm slug={slug} />
               ) : (

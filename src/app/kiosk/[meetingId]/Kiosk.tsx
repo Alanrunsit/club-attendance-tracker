@@ -184,14 +184,14 @@ export function Kiosk(props: {
   };
 
   return (
-    <div className="relative flex min-h-screen flex-1 flex-col overflow-hidden bg-paper">
+    <div className="relative flex min-h-dvh flex-1 flex-col overflow-hidden bg-paper">
       {retrying && (
         <p role="alert" className="absolute inset-x-0 top-0 z-50 bg-stop py-3 text-center text-xl font-medium text-surface">
           {cardText(RETRY_CARD)}
         </p>
       )}
 
-      <header className="flex items-start justify-between gap-8 px-10 pt-8">
+      <header className="flex items-start justify-between gap-8 px-6 pt-5 sm:px-10 sm:pt-[clamp(1.25rem,4vh,2rem)]">
         <div className="flex items-center gap-4">
           <Logo className="size-12" />
           <div>
@@ -205,7 +205,7 @@ export function Kiosk(props: {
         <Counter count={count} bumps={bumps} />
       </header>
 
-      <main className="flex flex-1 flex-col items-center justify-center px-10 py-8">
+      <main className="flex flex-1 flex-col items-center justify-center px-6 py-[3vh] sm:px-10">
         {mode.kind === 'register' && (
           <RegisterForm
             supabase={supabase}
@@ -229,12 +229,12 @@ export function Kiosk(props: {
         )}
 
         <form onSubmit={onScan} className={mode.kind === 'scan' ? 'w-full max-w-2xl text-center' : 'sr-only'}>
-          <label htmlFor="scan" className="display block text-7xl font-semibold">
+          <label htmlFor="scan" className="display block text-[clamp(2.75rem,min(9vh,8vw),4.5rem)] font-semibold">
             Scan your ID
           </label>
           <div
             ref={boxRef}
-            className="relative mx-auto mt-10 overflow-hidden rounded-2xl border-2 border-line-strong bg-surface shadow-raised transition-colors focus-within:border-accent"
+            className="relative mx-auto mt-[clamp(1.25rem,4.5vh,2.5rem)] overflow-hidden rounded-2xl border-2 border-line-strong bg-surface shadow-raised transition-colors focus-within:border-accent"
           >
             <input
               id="scan"
@@ -246,14 +246,14 @@ export function Kiosk(props: {
               onBlur={() => {
                 if (scanning) setTimeout(focusInput, 0);
               }}
-              className="relative z-10 w-full bg-transparent px-8 py-7 text-center font-mono text-4xl tracking-[0.2em] text-ink caret-accent outline-none"
+              className="relative z-10 w-full bg-transparent px-8 py-[clamp(1rem,3.5vh,1.75rem)] text-center font-mono text-3xl sm:text-4xl tracking-[0.2em] text-ink caret-accent outline-none"
             />
             <span
               aria-hidden
               className="scan-beam pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-linear-to-r from-transparent via-accent/10 to-transparent"
             />
           </div>
-          <p id="scan-hint" className="mt-5 text-xl text-ink-3">
+          <p id="scan-hint" className="mt-[clamp(0.75rem,2.5vh,1.25rem)] text-lg text-ink-3 sm:text-xl">
             Your name shows up here when you&apos;re in.
           </p>
         </form>
@@ -262,7 +262,7 @@ export function Kiosk(props: {
           <button
             type="button"
             onClick={() => setMode({ kind: 'name' })}
-            className="mt-10 rounded-xl border border-line-strong bg-surface px-6 py-3 text-xl text-ink-2 transition-[background-color,color,transform] duration-150 hover:bg-sunken hover:text-ink active:scale-[0.97]"
+            className="mt-[clamp(1rem,4.5vh,2.5rem)] rounded-xl border border-line-strong bg-surface px-6 py-3 text-xl text-ink-2 shadow-raised transition-[background-color,color,transform,box-shadow] duration-150 select-none hover:-translate-y-px hover:bg-sunken hover:text-ink active:translate-y-0 active:scale-[0.97]"
           >
             No ID? Type your name.
           </button>
@@ -271,7 +271,7 @@ export function Kiosk(props: {
 
       <RecentStrip recent={recent} />
 
-      <footer className="px-10 pb-5">
+      <footer className="px-6 pb-4 sm:px-10 sm:pb-5">
         <KioskControls
           meetingId={meetingId}
           onDialogChange={setDialogOpen}
@@ -291,7 +291,7 @@ export function Kiosk(props: {
 function Counter({ count, bumps }: { count: number; bumps: number }) {
   return (
     <div className="relative text-right">
-      <span className="block overflow-hidden py-1 text-8xl leading-none font-semibold tracking-tight tabular-nums">
+      <span className="block overflow-hidden py-1 text-[clamp(4rem,13vh,6rem)] leading-none font-semibold tracking-tight tabular-nums">
         <span key={count} data-testid="checkin-count" className={`inline-block ${bumps ? 'tick-in' : ''}`}>
           {count}
         </span>
@@ -407,14 +407,14 @@ function RecentStrip({ recent }: { recent: (Arrival & { fresh?: boolean })[] }) 
 
   if (recent.length === 0) {
     return (
-      <p className="px-10 pb-3 text-lg text-ink-3" aria-hidden>
+      <p className="px-6 pb-3 text-lg text-ink-3 sm:px-10" aria-hidden>
         Arrivals show up here.
       </p>
     );
   }
 
   return (
-    <section aria-label="Just checked in" className="flex items-center gap-4 overflow-hidden px-10 pb-3">
+    <section aria-label="Just checked in" className="flex items-center gap-4 overflow-hidden px-6 pb-3 sm:px-10">
       <span className="shrink-0 text-sm font-semibold tracking-[0.08em] text-ink-3 uppercase">Just in</span>
       <ol ref={listRef} className="flex min-w-0 gap-2.5">
         {recent.map((a) => (

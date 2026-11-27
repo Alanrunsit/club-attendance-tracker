@@ -38,6 +38,16 @@ _Updated: 2026-11-26. Due: **Mon 11/30/2026** (Code Club hackathon: demo video +
 - **Meeting / Members / Settings:** N of M members meter and a searchable "Not checked in" list; Slipping filter, last-8-meetings dots, attendance bars, roster drop zone with a template; PIN status, officer list, scanner setup steps.
 - **Sign-in:** says who it's for, previews the kiosk, explains the email link.
 
+## Done (check-in focus pass, 11/26)
+
+- **Overview is about hosting now.** Big blue "Start meeting" panel at the top with the form inline and a "Last time" card. While a meeting is open it turns into a green live panel: the count ticks up, "Just in" chips slide in (polls every 4s), plus "Open kiosk on this device" and "See the list". For 10 minutes after a meeting ends it shows a wrap-up card with the final count and a CSV link.
+- **Setup checklist shrank** to one slim row (progress ring, step chips, only the next step explained).
+- **New Meetings tab** (`/c/[slug]/meetings`): every meeting, grouped by month, with faces of who came. Header tab gets a live dot while a meeting is open.
+- **Meeting page while live** refreshes itself, newest first, and new rows slide in green. Manual adds show a toast with the kiosk's drawn check.
+- **Motion everywhere:** sections rise in, chart columns grow, meters fill, numbers tick in, buttons lift and press, spinners on pending buttons, wrong PIN shakes. All of it drops to fades under reduced motion.
+- **Phones and short laptops:** tabs get their own row on phones, tables drop columns instead of scrolling, kiosk type scales with screen height so the officer bar stays on screen at 1024x640.
+- My clubs shows "Live: Week 9, 15 checked in" on a club with an open meeting.
+
 ## What's left
 
 1. **README:** committed. Add screenshots after the polish pass.

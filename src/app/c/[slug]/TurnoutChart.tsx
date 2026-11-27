@@ -122,7 +122,8 @@ export function TurnoutChart({ points, slug, average }: { points: Point[]; slug:
                 )}
                 <path
                   d={`M${cx - bar / 2},${base} V${top + r} q0,${-r} ${r},${-r} H${cx + bar / 2 - r} q${r},0 ${r},${r} V${base} Z`}
-                  className={`transition-opacity duration-150 ${p.kind === 'event' ? 'fill-event' : 'fill-accent'} ${dim ? 'opacity-40' : ''}`}
+                  style={{ '--i': i } as React.CSSProperties}
+                  className={`bar-grow transition-opacity duration-150 ${p.kind === 'event' ? 'fill-event' : 'fill-accent'} ${dim ? 'opacity-40' : ''}`}
                 />
                 {i === last && active === null && (
                   <text x={cx} y={top - 6} textAnchor="middle" className="fill-ink text-[12px] font-semibold tabular-nums">

@@ -18,11 +18,11 @@ type Done = (result: CheckInResult, isNew: boolean) => void;
 const FORM_TIMEOUT_MS = 60_000;
 const input =
   'mt-1.5 w-full rounded-xl border-2 border-line-strong bg-surface px-4 py-3.5 text-2xl text-ink transition-colors focus:border-accent focus:ring-4 focus:ring-accent/15 focus:outline-none focus-visible:outline-none';
-const press = 'transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] disabled:opacity-50';
-const primary = `rounded-xl bg-accent px-7 py-3.5 text-xl font-medium text-surface hover:bg-accent-hover ${press}`;
+const press = 'transition-[background-color,border-color,box-shadow,transform] duration-150 select-none active:scale-[0.97] disabled:opacity-50';
+const primary = `rounded-xl bg-accent px-7 py-3.5 text-xl font-medium text-surface shadow-raised hover:-translate-y-px hover:bg-accent-hover active:translate-y-0 ${press}`;
 const secondary = `rounded-xl border border-line-strong bg-surface px-6 py-3.5 text-xl text-ink-2 hover:bg-sunken hover:text-ink ${press}`;
-const sheet = 'animate-fade-up w-full max-w-2xl rounded-3xl border border-line bg-surface p-10 shadow-float';
-const heading = 'display text-5xl font-semibold';
+const sheet = 'animate-fade-up w-full max-w-2xl rounded-3xl border border-line bg-surface p-6 shadow-float sm:p-10';
+const heading = 'display text-4xl font-semibold sm:text-5xl';
 const fieldLabel = 'block text-xl font-medium text-ink-2';
 
 // Forms close themselves after a minute with no typing, so a half-filled form
