@@ -1,6 +1,6 @@
 # Club Check-In: build status
 
-_Updated: 2026-11-24. Due: **Mon 11/30/2026** (Code Club hackathon: demo video + GitHub repo)._
+_Updated: 2026-11-26. Due: **Mon 11/30/2026** (Code Club hackathon: demo video + GitHub repo)._
 
 ## Where things are
 
@@ -9,7 +9,7 @@ _Updated: 2026-11-24. Due: **Mon 11/30/2026** (Code Club hackathon: demo video +
 | Design (what and why) | `docs/superpowers/specs/2026-10-22-club-check-in-design.md` |
 | Build plan (how, task by task) | `docs/superpowers/plans/2026-10-24-club-check-in.md` |
 | Branch | `build/v1` (main only has the docs) |
-| Tests | `npm test` → 103 passing, `npm run test:e2e` → 31 passing |
+| Tests | `npm test` → 106 passing, `npm run test:e2e` → 31 passing, lint and build clean |
 
 ## Done (Tasks 1-5)
 
@@ -30,13 +30,21 @@ _Updated: 2026-11-24. Due: **Mon 11/30/2026** (Code Club hackathon: demo video +
 - Tests: `npm test` → 103 passing. `npm run test:e2e` → 31 passing against `club-check-in-dev`.
 - Dev Supabase project: `club-check-in-dev`. Migrations 0001-0005 are applied and recorded as versions 0001-0005, so `npx supabase db push` works once you `npx supabase login`.
 
+## Done (design and UX pass, 11/26)
+
+- **Look:** OKLCH tokens in `src/app/globals.css` (warm paper, ink, ultramarine accent, state colors for go / wait / stop / event). Shared pieces in `src/components/ui.tsx`. Header tabs show the current club page.
+- **Kiosk:** full-screen color flood per result (green welcome back, amber already in, blue first check-in, red not saved), huge names, count ticks up, "Just in" strip of the last 6, optional chimes. Results never block input or take focus. Reduced motion gets fades. Copy changed: "Welcome back, Maya Chen" (no period), "You're already in, Maya".
+- **Club home:** setup checklist (PIN → officers → roster, optional → first meeting) that hides when done, live-meeting banner, Start meeting panel, "Check in on" slipping list, turnout chart with hover, average line, and click-through.
+- **Meeting / Members / Settings:** N of M members meter and a searchable "Not checked in" list; Slipping filter, last-8-meetings dots, attendance bars, roster drop zone with a template; PIN status, officer list, scanner setup steps.
+- **Sign-in:** says who it's for, previews the kiosk, explains the email link.
+
 ## What's left
 
 1. **README:** committed. Add screenshots after the polish pass.
 2. **Deploy (Task 11 step 5, Alan):** connect the repo to Vercel, set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`, add the Vercel URL + `/auth/callback` to Supabase redirect URLs.
 3. **Google sign-in (Alan):** OAuth client in Google Cloud, paste into Supabase → Providers → Google. Try your school account.
 4. **Real hardware run:** one meeting with the USB scanner and real IDs, export, open in Sheets.
-5. **UI polish pass** (kiosk legible from 6 feet, club home layout). Then README screenshots.
+5. ~~UI polish pass~~ done 11/26. Add README screenshots, and check the kiosk from 6 feet on the real laptop during the hardware run.
 6. **Handover dry run** on a fresh Supabase project, following the README.
 7. **Demo video**, make the repo public, submit.
 8. Small security follow-up: revoke `anon` EXECUTE on the SQL functions and pin `current_email()`'s search_path (Supabase advisor warnings; functions already reject non-officers). Optional: enforce "keep one advisor" in the DB too.
@@ -68,5 +76,5 @@ Each is also folded into the plan's "Changes since this plan was written" sectio
 ## Still open
 
 - **Check the hackathon's rules on AI help** before submitting. The code is public on GitHub for judging.
-- After Task 11: UI polish pass, a handover dry run on a fresh Supabase project, record the demo video, make the repo public, submit.
+- After Task 11: a handover dry run on a fresh Supabase project, record the demo video, make the repo public, submit.
 - Stretch only if time remains: push straight to Google Sheets.
