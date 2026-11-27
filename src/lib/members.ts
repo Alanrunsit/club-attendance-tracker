@@ -66,3 +66,32 @@ export function canRemoveOfficer(officers: { email: string; role: 'advisor' | 'o
   if (target.role === 'officer') return true;
   return officers.filter((o) => o.role === 'advisor').length > 1;
 }
+
+export type Mark = 'here' | 'missed' | 'none';
+
+// Each member's last `n` closed meetings, oldest first, for the dots on the
+// members table. Same rules as attendance %: events and the open meeting don't
+// count, and meetings before someone joined are 'none' unless they came.
+export function recentHistory(
+  members: { student_id: string; joined_at: string }[],
+  meetings: MeetingRow[],
+  checkins: CheckinRow[],
+  n: number,
+): { meetings: MeetingRow[]; byStudent: Map<string, Mark[]> } {
+  const recent = meetings
+    .filter((m) => m.kind === 'meeting' && m.closed_at !== null)
+    .sort((a, b) => a.opened_at.localeCompare(b.opened_at))
+    .slice(-n);
+  const ids = new Set(recent.map((m) => m.id));
+  const went = new Set(checkins.filter((c) => ids.has(c.meeting_id)).map((c) => `${c.student_id}:${c.meeting_id}`));
+  const byStudent = new Map<string, Mark[]>();
+  for (const member of members) {
+    byStudent.set(
+      member.student_id,
+      recent.map((m) =>
+        went.has(`${member.student_id}:${m.id}`) ? 'here' : m.opened_at >= member.joined_at ? 'missed' : 'none',
+      ),
+    );
+  }
+  return { meetings: recent, byStudent };
+}

@@ -1,11 +1,27 @@
+import Link from 'next/link';
 import { requireOfficer } from '@/lib/auth';
 import { canRemoveOfficer } from '@/lib/members';
+import { Avatar, Pill, panel } from '@/components/ui';
 import { PinForm } from './PinForm';
 import { AddOfficerForm, RemoveOfficerButton } from './Officers';
 
 // Per-officer, per-request page: render it on the server for each request
 // instead of streaming a placeholder (Next 16 instant-navigation opt-out).
 export const instant = false;
+
+function Row({ id, title, body, children }: { id: string; title: string; body: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <section id={id} aria-labelledby={`${id}-title`} className="grid scroll-mt-24 gap-x-10 gap-y-4 border-t border-line py-8 first:border-t-0 first:pt-2 md:grid-cols-[260px_minmax(0,1fr)]">
+      <div>
+        <h2 id={`${id}-title`} className="font-semibold">
+          {title}
+        </h2>
+        <div className="mt-1 text-sm text-ink-2">{body}</div>
+      </div>
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
+}
 
 export default async function SettingsPage({ params, searchParams }: PageProps<'/c/[slug]/settings'>) {
   const { slug } = await params;
@@ -19,57 +35,105 @@ export default async function SettingsPage({ params, searchParams }: PageProps<'
   const officers = (officerRows ?? []) as { email: string; role: 'advisor' | 'officer' }[];
 
   return (
-    <div className="space-y-10">
-      <h1 className="text-2xl font-semibold">Settings</h1>
+    <div className="max-w-5xl">
+      <h1 className="display text-3xl font-semibold">Settings</h1>
+      <p className="mt-1.5 text-ink-2">Who can run {club.name}, and how the kiosk is locked.</p>
 
-      <section className="max-w-md rounded-xl border border-zinc-200 bg-white p-6">
-        <h2 className="text-lg font-medium">Kiosk PIN</h2>
-        {needPin && !hasPin && (
-          <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
-            Set a kiosk PIN first. Officers type it to leave kiosk mode or end a meeting.
-          </p>
-        )}
-        <p className="mt-2 text-sm text-zinc-600">
-          {hasPin ? 'A PIN is set.' : 'No PIN yet.'} Officers type it to leave kiosk mode or end a meeting, so a
-          student at the laptop can&apos;t open the members list.
-        </p>
-        {role === 'advisor' ? (
-          <PinForm slug={slug} />
-        ) : (
-          <p className="mt-4 text-sm text-zinc-500">Only advisors can change the PIN.</p>
-        )}
-      </section>
+      <div className="mt-8">
+        <Row
+          id="pin"
+          title="Kiosk PIN"
+          body="Officers type it to leave kiosk mode or end a meeting, so a student at the laptop can’t open the member list."
+        >
+          <div className={`${panel} p-5`}>
+            {needPin && !hasPin && (
+              <p role="alert" className="mb-4 rounded-lg bg-wait-soft p-3 text-sm text-wait-ink">
+                Set a kiosk PIN first. Then go back and start your meeting.
+              </p>
+            )}
+            <div className="flex items-center gap-2">
+              {hasPin ? <Pill tone="go">PIN is set</Pill> : <Pill tone="wait">No PIN yet</Pill>}
+              <span className="text-sm text-ink-3">
+                {hasPin ? 'Saving a new one replaces it.' : 'You need one before the first meeting.'}
+              </span>
+            </div>
+            {role === 'advisor' ? (
+              <PinForm slug={slug} afterSave={needPin ? `/c/${slug}#start` : null} />
+            ) : (
+              <p className="mt-4 text-sm text-ink-2">Only advisors can change the PIN. Ask yours if you need it.</p>
+            )}
+          </div>
+        </Row>
 
-      <section className="max-w-2xl rounded-xl border border-zinc-200 bg-white p-6">
-        <h2 className="text-lg font-medium">Officers and advisors</h2>
-        <p className="mt-2 text-sm text-zinc-600">
-          Anyone on this list can sign in with that email and run this club. No invite email is sent; just tell them
-          to sign in.
-        </p>
-        <table className="mt-4 w-full text-left text-sm">
-          <tbody>
-            {officers.map((o) => (
-              <tr key={o.email} className="border-t border-zinc-100">
-                <td className="py-2">
-                  {o.email}
-                  {o.email === email && <span className="ml-2 text-zinc-400">(you)</span>}
-                </td>
-                <td className="py-2 capitalize text-zinc-600">{o.role}</td>
-                <td className="py-2 text-right">
-                  {role === 'advisor' && canRemoveOfficer(officers, o.email) && (
-                    <RemoveOfficerButton slug={slug} email={o.email} />
-                  )}
-                </td>
-              </tr>
+        <Row
+          id="officers"
+          title="Officers and advisors"
+          body={
+            <>
+              Anyone on this list can sign in with that email and run this club. No invite email goes out, so tell them to
+              sign in. Advisors can also change the PIN and this list.
+            </>
+          }
+        >
+          <div className={`${panel} overflow-hidden`}>
+            <table className="w-full text-left text-sm">
+              <tbody>
+                {officers.map((o) => (
+                  <tr key={o.email} className="group border-t border-line first:border-t-0">
+                    <td className="py-3 pr-3 pl-5">
+                      <span className="flex items-center gap-3">
+                        <Avatar name={o.email.split('@')[0].replace(/[._-]+/g, ' ')} />
+                        <span className="min-w-0 truncate font-medium">{o.email}</span>
+                        {o.email === email && <span className="text-ink-3">(you)</span>}
+                      </span>
+                    </td>
+                    <td className="px-3 py-3">
+                      <Pill tone={o.role === 'advisor' ? 'accent' : 'neutral'}>{o.role}</Pill>
+                    </td>
+                    <td className="py-3 pr-5 pl-3 text-right">
+                      {role === 'advisor' && canRemoveOfficer(officers, o.email) && (
+                        <RemoveOfficerButton slug={slug} email={o.email} />
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="border-t border-line bg-paper px-5 py-4">
+              {role === 'advisor' ? (
+                <AddOfficerForm slug={slug} />
+              ) : (
+                <p className="text-sm text-ink-2">Only advisors can add or remove officers.</p>
+              )}
+            </div>
+          </div>
+        </Row>
+
+        <Row
+          id="scanner"
+          title="Barcode scanner"
+          body="Any USB scanner that types like a keyboard works. No driver or app needed."
+        >
+          <ol className={`${panel} divide-y divide-line text-sm`}>
+            {[
+              'Plug the scanner into the officer laptop.',
+              'Start a meeting. The kiosk opens with the scan box ready.',
+              'Scan a school ID. The number types itself, then the student’s name shows up.',
+              'No scanner today? Students can tap “No ID? Type your name.”',
+            ].map((t, i) => (
+              <li key={t} className="flex gap-3 px-5 py-3">
+                <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-sunken text-xs font-semibold text-ink-2 tabular-nums">
+                  {i + 1}
+                </span>
+                <span className="text-ink-2">{t}</span>
+              </li>
             ))}
-          </tbody>
-        </table>
-        {role === 'advisor' ? (
-          <AddOfficerForm slug={slug} />
-        ) : (
-          <p className="mt-4 text-sm text-zinc-500">Only advisors can add or remove officers.</p>
-        )}
-      </section>
+          </ol>
+          <p className="mt-3 text-sm text-ink-3">
+            Ready? <Link href={`/c/${slug}#start`} className="font-medium text-accent-ink underline-offset-4 hover:underline">Start a meeting</Link>
+          </p>
+        </Row>
+      </div>
     </div>
   );
 }

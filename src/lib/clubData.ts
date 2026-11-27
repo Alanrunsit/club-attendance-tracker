@@ -69,5 +69,10 @@ export async function loadClubStats(supabase: ServerSupabase, clubId: string) {
         slipping: s.slipping,
       };
     });
-  return { rows, meetings, checkins: checkins.map(({ meeting_id, student_id }) => ({ meeting_id, student_id })) };
+  return {
+    rows,
+    meetings,
+    checkins: checkins.map(({ meeting_id, student_id }) => ({ meeting_id, student_id })),
+    memberships: members.map(({ student_id, joined_at }) => ({ student_id, joined_at })),
+  };
 }

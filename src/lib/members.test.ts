@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { canRemoveOfficer, clubOverview, membersCsv, sortMemberRows, type MemberTableRow } from './members';
+import { canRemoveOfficer, clubOverview, membersCsv, recentHistory, sortMemberRows, type MemberTableRow } from './members';
 import type { MeetingRow } from './stats';
 
 const row = (over: Partial<MemberTableRow>): MemberTableRow => ({
@@ -99,5 +99,39 @@ describe('canRemoveOfficer', () => {
 
   test('unknown email: nothing to remove', () => {
     expect(canRemoveOfficer(officers, 'nobody@example.com')).toBe(false);
+  });
+});
+
+describe('recentHistory', () => {
+  const m = (id: string, day: string, over: Partial<MeetingRow> = {}): MeetingRow => ({
+    id,
+    title: id,
+    kind: 'meeting',
+    opened_at: `2026-10-${day}T19:00:00Z`,
+    closed_at: `2026-10-${day}T20:00:00Z`,
+    ...over,
+  });
+  const meetings = [m('a', '01'), m('b', '08'), m('ev', '10', { kind: 'event' }), m('c', '15'), m('open', '22', { closed_at: null })];
+
+  test('one mark per closed meeting (not events, not the open one), oldest first', () => {
+    const h = recentHistory([{ student_id: 'x', joined_at: '2026-09-01T00:00:00Z' }], meetings, [{ meeting_id: 'b', student_id: 'x' }], 8);
+    expect(h.meetings.map((x) => x.id)).toEqual(['a', 'b', 'c']);
+    expect(h.byStudent.get('x')).toEqual(['missed', 'here', 'missed']);
+  });
+
+  test('meetings before someone joined are blank, unless they came', () => {
+    const h = recentHistory(
+      [{ student_id: 'x', joined_at: '2026-10-05T00:00:00Z' }, { student_id: 'y', joined_at: '2026-10-20T00:00:00Z' }],
+      meetings,
+      [{ meeting_id: 'a', student_id: 'y' }],
+      8,
+    );
+    expect(h.byStudent.get('x')).toEqual(['none', 'missed', 'missed']);
+    expect(h.byStudent.get('y')).toEqual(['here', 'none', 'none']);
+  });
+
+  test('keeps only the last n meetings', () => {
+    const h = recentHistory([{ student_id: 'x', joined_at: '2026-09-01T00:00:00Z' }], meetings, [], 2);
+    expect(h.meetings.map((x) => x.id)).toEqual(['b', 'c']);
   });
 });
