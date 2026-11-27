@@ -16,9 +16,14 @@ export type NameMatch = {
 type Done = (result: CheckInResult, isNew: boolean) => void;
 
 const FORM_TIMEOUT_MS = 60_000;
-const input = 'mt-1 w-full rounded-xl border border-zinc-300 px-4 py-3 text-xl';
-const primary = 'rounded-xl bg-zinc-900 px-6 py-3 text-lg font-medium text-white disabled:opacity-50';
-const secondary = 'rounded-xl border border-zinc-300 px-6 py-3 text-lg';
+const input =
+  'mt-1.5 w-full rounded-xl border-2 border-line-strong bg-surface px-4 py-3.5 text-2xl text-ink transition-colors focus:border-accent focus:ring-4 focus:ring-accent/15 focus:outline-none focus-visible:outline-none';
+const press = 'transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] disabled:opacity-50';
+const primary = `rounded-xl bg-accent px-7 py-3.5 text-xl font-medium text-surface hover:bg-accent-hover ${press}`;
+const secondary = `rounded-xl border border-line-strong bg-surface px-6 py-3.5 text-xl text-ink-2 hover:bg-sunken hover:text-ink ${press}`;
+const sheet = 'animate-fade-up w-full max-w-2xl rounded-3xl border border-line bg-surface p-10 shadow-float';
+const heading = 'display text-5xl font-semibold';
+const fieldLabel = 'block text-xl font-medium text-ink-2';
 
 // Forms close themselves after a minute with no typing, so a half-filled form
 // never blocks the next student.
@@ -47,16 +52,18 @@ function rpcError(message: string | undefined): string {
 
 function MatchList({ matches, onPick }: { matches: NameMatch[]; onPick: (m: NameMatch) => void }) {
   return (
-    <ul className="space-y-2">
+    <ul className="space-y-3">
       {matches.map((m) => (
         <li key={m.student_id}>
           <button
             type="button"
             onClick={() => onPick(m)}
-            className="w-full rounded-xl border-2 border-zinc-200 px-5 py-4 text-left text-xl hover:border-zinc-900"
+            className={`flex w-full items-center justify-between rounded-2xl border-2 border-line bg-surface px-6 py-5 text-left text-2xl font-medium hover:border-accent hover:bg-accent-soft ${press}`}
           >
-            {m.first_name} {m.last_name}
-            <span className="ml-3 text-base text-zinc-500">{m.grade ? `Grade ${m.grade}` : 'Guest'}</span>
+            <span>
+              {m.first_name} {m.last_name}
+            </span>
+            <span className="text-lg font-normal text-ink-3">{m.grade ? `Grade ${m.grade}` : 'Guest'}</span>
           </button>
         </li>
       ))}
@@ -121,10 +128,11 @@ export function RegisterForm(props: {
 
   if (matches) {
     return (
-      <div className="w-full max-w-lg space-y-5">
-        <h2 className="text-3xl font-semibold">Is this you?</h2>
+      <div className={`${sheet} space-y-6`}>
+        <h2 className={heading}>Is this you?</h2>
+        <p className="text-xl text-ink-2">Tap your name.</p>
         <MatchList matches={matches} onPick={(m) => register(m.student_id)} />
-        <div className="flex gap-3">
+        <div className="flex gap-3 pt-2">
           <button type="button" disabled={pending} onClick={() => register(null)} className={secondary}>
             No, I&apos;m new
           </button>
@@ -132,25 +140,25 @@ export function RegisterForm(props: {
             Cancel
           </button>
         </div>
-        {error && <p className="text-lg text-red-700">{error}</p>}
+        {error && <p className="text-xl font-medium text-stop-ink">{error}</p>}
       </div>
     );
   }
 
   return (
-    <form onSubmit={submit} onChange={touch} className="w-full max-w-lg space-y-4">
-      <h2 className="text-3xl font-semibold">{props.heading}</h2>
-      <div className="grid grid-cols-2 gap-3">
-        <label className="block text-lg">
+    <form onSubmit={submit} onChange={touch} className={`${sheet} space-y-6`}>
+      <h2 className={heading}>{props.heading}</h2>
+      <div className="grid grid-cols-2 gap-4">
+        <label className={fieldLabel}>
           First name
           <input autoFocus required value={first} onChange={(e) => setFirst(e.target.value)} className={input} />
         </label>
-        <label className="block text-lg">
+        <label className={fieldLabel}>
           Last name
           <input required value={last} onChange={(e) => setLast(e.target.value)} className={input} />
         </label>
       </div>
-      <label className="block text-lg">
+      <label className={fieldLabel}>
         Grade
         <select required value={grade} onChange={(e) => setGrade(e.target.value)} className={input}>
           <option value="" disabled>
@@ -164,8 +172,8 @@ export function RegisterForm(props: {
           <option value="guest">Guest</option>
         </select>
       </label>
-      {error && <p className="text-lg text-red-700">{error}</p>}
-      <div className="flex gap-3">
+      {error && <p className="text-xl font-medium text-stop-ink">{error}</p>}
+      <div className="flex gap-3 pt-2">
         <button disabled={pending} className={primary}>
           Check in
         </button>
@@ -225,10 +233,11 @@ export function NameEntry(props: {
 
   if (matches) {
     return (
-      <div className="w-full max-w-lg space-y-5">
-        <h2 className="text-3xl font-semibold">Is this you?</h2>
+      <div className={`${sheet} space-y-6`}>
+        <h2 className={heading}>Is this you?</h2>
+        <p className="text-xl text-ink-2">Tap your name.</p>
         <MatchList matches={matches} onPick={pick} />
-        <div className="flex gap-3">
+        <div className="flex gap-3 pt-2">
           <button type="button" disabled={pending} onClick={() => onNotFound(first.trim(), last.trim())} className={secondary}>
             None of these
           </button>
@@ -236,26 +245,29 @@ export function NameEntry(props: {
             Cancel
           </button>
         </div>
-        {error && <p className="text-lg text-red-700">{error}</p>}
+        {error && <p className="text-xl font-medium text-stop-ink">{error}</p>}
       </div>
     );
   }
 
   return (
-    <form onSubmit={find} onChange={touch} className="w-full max-w-lg space-y-4">
-      <h2 className="text-3xl font-semibold">Type your name</h2>
-      <div className="grid grid-cols-2 gap-3">
-        <label className="block text-lg">
+    <form onSubmit={find} onChange={touch} className={`${sheet} space-y-6`}>
+      <div>
+        <h2 className={heading}>Type your name</h2>
+        <p className="mt-2 text-xl text-ink-2">We&apos;ll find you on the club list.</p>
+      </div>
+      <div className="grid grid-cols-2 gap-4">
+        <label className={fieldLabel}>
           First name
           <input autoFocus required value={first} onChange={(e) => setFirst(e.target.value)} className={input} />
         </label>
-        <label className="block text-lg">
+        <label className={fieldLabel}>
           Last name
           <input required value={last} onChange={(e) => setLast(e.target.value)} className={input} />
         </label>
       </div>
-      {error && <p className="text-lg text-red-700">{error}</p>}
-      <div className="flex gap-3">
+      {error && <p className="text-xl font-medium text-stop-ink">{error}</p>}
+      <div className="flex gap-3 pt-2">
         <button disabled={pending} className={primary}>
           Find me
         </button>

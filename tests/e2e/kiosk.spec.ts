@@ -20,21 +20,21 @@ test.beforeEach(async ({ page }) => {
 
 test('known code welcomes the student back', async ({ page }) => {
   await scan(page, E2E.maya.code);
-  await expect(page.getByText('Welcome back, Maya Chen.')).toBeVisible();
+  await expect(page.getByText('Welcome back, Maya Chen')).toBeVisible();
   await expect(count(page)).toHaveText('1');
 });
 
 test('same code twice says already checked in', async ({ page }) => {
   await scan(page, E2E.maya.code);
-  await expect(page.getByText('Welcome back, Maya Chen.')).toBeVisible();
+  await expect(page.getByText('Welcome back, Maya Chen')).toBeVisible();
   await scan(page, E2E.maya.code);
-  await expect(page.getByText("Maya, you're already checked in.")).toBeVisible();
+  await expect(page.getByText("You're already in, Maya")).toBeVisible();
   await expect(count(page)).toHaveText('1');
 });
 
 test('scanner noise around the code is ignored', async ({ page }) => {
   await scan(page, `  ${E2E.maya.code}\t`);
-  await expect(page.getByText('Welcome back, Maya Chen.')).toBeVisible();
+  await expect(page.getByText('Welcome back, Maya Chen')).toBeVisible();
 });
 
 test('unknown code registers a new student', async ({ page }) => {
@@ -44,13 +44,13 @@ test('unknown code registers a new student', async ({ page }) => {
   await page.getByLabel('Last name').fill('Okafor');
   await page.getByLabel('Grade').selectOption('9');
   await page.getByRole('button', { name: 'Check in' }).click();
-  await expect(page.getByText('Welcome, Priya Okafor.')).toBeVisible();
+  await expect(page.getByText('Welcome, Priya Okafor')).toBeVisible();
   await expect(count(page)).toHaveText('1');
 
   // Recognized on the next scan.
   await expect(scanInput(page)).toBeFocused({ timeout: 5000 });
   await scan(page, 'E2E0999');
-  await expect(page.getByText("Priya, you're already checked in.")).toBeVisible();
+  await expect(page.getByText("You're already in, Priya")).toBeVisible();
 });
 
 test('two quick scans are both recorded', async ({ page }) => {
@@ -66,14 +66,14 @@ test('No ID path finds a member by a messy name', async ({ page }) => {
   await page.getByRole('button', { name: 'Find me' }).click();
   await expect(page.getByText('Is this you?')).toBeVisible();
   await page.getByRole('button', { name: /Maya Chen/ }).click();
-  await expect(page.getByText('Welcome back, Maya Chen.')).toBeVisible();
+  await expect(page.getByText('Welcome back, Maya Chen')).toBeVisible();
   await expect(count(page)).toHaveText('1');
 });
 
 test('input is focused again after a card clears', async ({ page }) => {
   await scan(page, E2E.maya.code);
-  await expect(page.getByText('Welcome back, Maya Chen.')).toBeVisible();
+  await expect(page.getByText('Welcome back, Maya Chen')).toBeVisible();
   await page.getByRole('banner').click(); // someone clicks elsewhere
-  await expect(page.getByText('Welcome back, Maya Chen.')).toBeHidden({ timeout: 4000 });
+  await expect(page.getByText('Welcome back, Maya Chen')).toBeHidden({ timeout: 4000 });
   await expect(scanInput(page)).toBeFocused();
 });

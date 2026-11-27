@@ -29,7 +29,7 @@ test('a student from another club is recognized on their first scan', async ({ p
   await page.getByRole('button', { name: 'Start meeting' }).click();
   await expect(page.getByLabel('Scan your ID')).toBeFocused();
   await page.keyboard.type(`${E2E.maya.code}\n`);
-  await expect(page.getByText('Welcome back, Maya Chen.')).toBeVisible();
+  await expect(page.getByText('Welcome back, Maya Chen')).toBeVisible();
 });
 
 test('non-admins get 404 on /clubs/new and see no Create club button', async ({ page }) => {

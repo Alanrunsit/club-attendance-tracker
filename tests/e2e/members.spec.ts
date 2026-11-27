@@ -98,7 +98,7 @@ test('roster upload imports good rows, flags the bad one, and the kiosk knows th
   await page.getByRole('button', { name: 'Start meeting' }).click();
   await expect(page.getByLabel('Scan your ID')).toBeFocused();
   await page.keyboard.type('E2E0101\n');
-  await expect(page.getByText('Welcome back, Ava Nguyen.')).toBeVisible();
+  await expect(page.getByText('Welcome back, Ava Nguyen')).toBeVisible();
 });
 
 test('advisor adds an officer, who can then sign in and see the club', async ({ page, browser }) => {
