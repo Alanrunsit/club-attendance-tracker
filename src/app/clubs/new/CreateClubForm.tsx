@@ -2,13 +2,14 @@
 
 import { useActionState } from 'react';
 import { createClub } from './actions';
+import { btn, field, label, panel } from '@/components/ui';
 
 export function CreateClubForm() {
   const [state, action, pending] = useActionState(createClub, undefined);
   return (
-    <form action={action} className="mt-6 max-w-md space-y-4">
+    <form action={action} className={`${panel} mt-8 space-y-4 p-6`}>
       <div>
-        <label htmlFor="club-name" className="block text-sm font-medium">
+        <label htmlFor="club-name" className={label}>
           Club name
         </label>
         <input
@@ -17,11 +18,12 @@ export function CreateClubForm() {
           required
           maxLength={80}
           autoFocus
-          className="mt-1 w-full rounded-lg border border-zinc-300 px-3 py-2"
+          placeholder="Robotics Club"
+          className={`${field} mt-1.5`}
         />
       </div>
-      {state?.error && <p className="text-sm text-red-700">{state.error}</p>}
-      <button disabled={pending} className="rounded-lg bg-zinc-900 px-4 py-2 font-medium text-white disabled:opacity-50">
+      {state?.error && <p role="alert" className="text-sm text-stop-ink">{state.error}</p>}
+      <button disabled={pending} className={btn.primary}>
         Create club
       </button>
     </form>

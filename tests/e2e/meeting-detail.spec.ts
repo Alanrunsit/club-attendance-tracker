@@ -52,7 +52,7 @@ test('club home links to the meeting', async ({ page }) => {
   const { url } = await seedMeeting();
   await loginAs(page, E2E.officer);
   await page.goto(`/c/${E2E.slug}`);
-  await page.getByRole('link', { name: /Meeting, Thu Oct 29/ }).click();
+  await page.getByRole('region', { name: 'Recent meetings' }).getByRole('link', { name: /Meeting, Thu Oct 29/ }).click();
   await expect(page).toHaveURL(new RegExp(`${url}$`));
 });
 
