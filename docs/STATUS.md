@@ -51,7 +51,7 @@ _Updated: 2026-11-26. Due: **Mon 11/30/2026** (Code Club hackathon: demo video +
 ## What's left
 
 1. **README:** committed. Add screenshots after the polish pass.
-2. **Deploy:** live at https://club-check-in.vercel.app (Vercel project `club-check-in`, connected to the GitHub repo, so every push to `main` deploys; other branches get preview URLs). Env vars set: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`. **Alan still has to:** add `https://club-check-in.vercel.app/**` to Supabase → Authentication → URL Configuration → Redirect URLs, or email links fall back to localhost.
+2. **Deploy:** live at https://club-check-in.vercel.app (Vercel project `club-check-in`, connected to the GitHub repo, so every push to `main` deploys; other branches get preview URLs). Env vars set: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Supabase redirect URLs allow `https://club-check-in.vercel.app/**` (added 11/26), so email links land on the live site.
 3. **Google sign-in (Alan):** OAuth client in Google Cloud, paste into Supabase → Providers → Google. Try your school account.
 4. **Real hardware run:** one meeting with the USB scanner and real IDs, export, open in Sheets.
 5. ~~UI polish pass~~ done 11/26. Add README screenshots, and check the kiosk from 6 feet on the real laptop during the hardware run.
