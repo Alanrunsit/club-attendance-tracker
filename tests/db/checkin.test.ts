@@ -9,7 +9,9 @@ beforeEach(async () => {
   await seedTwoClubs(db);
 });
 
+// Results are JSON shaped by each SQL function; tests read fields off them directly.
 const rpc = async (tx: Transaction, sql: string, params: unknown[] = []) =>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (await tx.query<{ r: any }>(`select ${sql} as r`, params)).rows[0].r;
 
 const scan = (email: string, meeting: string, code: string) =>

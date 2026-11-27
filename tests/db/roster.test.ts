@@ -9,7 +9,9 @@ beforeEach(async () => {
   await seedTwoClubs(db);
 });
 
+// Results are JSON shaped by each SQL function; tests read fields off them directly.
 const importRoster = (email: string, rows: object[]) =>
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   as(db, email, async (tx) => (await tx.query<{ r: any }>('select import_roster($1, $2) as r', [CLUB_A, JSON.stringify(rows)])).rows[0].r);
 
 describe('import_roster', () => {
