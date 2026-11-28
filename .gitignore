@@ -53,3 +53,6 @@ supabase/.temp/
 
 # project docs (kept local only)
 docs/
+
+# walkthrough video from playwright.capture.config.ts (upload it to GitHub instead of committing)
+screenshots/*.webm
