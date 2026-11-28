@@ -212,7 +212,6 @@ test('walkthrough video', async ({ browser }) => {
 
   // Forgot the ID: type your name.
   await page.getByRole('button', { name: 'No ID? Type your name.' }).click();
-  await pause(page, 800); // let the kiosk's refocus timer settle first (see the No ID focus bug)
   await page.getByLabel('First name').pressSequentially(demo.students[9].first_name, { delay: 70 });
   await page.getByLabel('Last name').pressSequentially(demo.students[9].last_name, { delay: 70 });
   await page.getByRole('button', { name: 'Find me' }).click();

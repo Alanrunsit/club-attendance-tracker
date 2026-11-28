@@ -77,3 +77,24 @@ test('input is focused again after a card clears', async ({ page }) => {
   await expect(page.getByText('Welcome back, Maya Chen')).toBeHidden({ timeout: 4000 });
   await expect(scanInput(page)).toBeFocused();
 });
+
+test('tapping "No ID?" right after a scan keeps typing in the name form', async ({ page }) => {
+  await scan(page, E2E.maya.code);
+  await expect(page.getByText('Welcome back, Maya Chen')).toBeVisible();
+  await expect(page.getByText('Welcome back, Maya Chen')).toBeHidden({ timeout: 4000 });
+  await expect(scanInput(page)).toBeFocused();
+
+  // A fast tap: the button takes focus (blurring the scan box and queuing its
+  // refocus) and the click lands before that queued refocus runs.
+  await page.getByRole('button', { name: 'No ID? Type your name.' }).evaluate((el) => {
+    (el as HTMLButtonElement).focus();
+    (el as HTMLButtonElement).click();
+  });
+
+  await expect(page.getByLabel('First name')).toBeFocused();
+  await page.keyboard.type('Kai');
+  await page.waitForTimeout(300); // let any stray refocus timer fire
+  await expect(page.getByLabel('First name')).toHaveValue('Kai');
+  await expect(page.locator('#scan')).toHaveValue('');
+  await expect(page.getByLabel('First name')).toBeFocused();
+});

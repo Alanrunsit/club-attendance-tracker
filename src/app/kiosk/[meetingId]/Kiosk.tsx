@@ -82,6 +82,22 @@ export function Kiosk(props: {
     scanningRef.current = scanning;
   }, [scanning]);
   const focusInput = useCallback(() => inputRef.current?.focus(), []);
+  // The one place that decides whether the scan box takes focus back. It runs
+  // from timers, so it reads the live ref and the live activeElement, never
+  // values captured when the timer was queued. Body or a button gets refocused
+  // (a scanner's Enter on a button would press it); another text field doesn't.
+  const refocusIfIdle = useCallback(() => {
+    if (!scanningRef.current) return;
+    const el = document.activeElement;
+    if (
+      el instanceof HTMLElement &&
+      el !== inputRef.current &&
+      (el.matches('input, textarea, select') || el.isContentEditable)
+    ) {
+      return;
+    }
+    focusInput();
+  }, [focusInput]);
 
   const showCard = useCallback(
     (card: Card) => {
@@ -98,11 +114,11 @@ export function Kiosk(props: {
         setTimeout(() => setFlash((f) => (f && f.id === id ? { ...f, leaving: true } : f)), CARD_MS - LEAVE_MS),
         setTimeout(() => {
           setFlash((f) => (f && f.id === id ? null : f));
-          if (scanningRef.current) focusInput(); // never steal focus from a form
+          refocusIfIdle();
         }, CARD_MS),
       ];
     },
-    [focusInput],
+    [refocusIfIdle],
   );
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -244,7 +260,7 @@ export function Kiosk(props: {
               spellCheck={false}
               aria-describedby="scan-hint"
               onBlur={() => {
-                if (scanning) setTimeout(focusInput, 0);
+                setTimeout(refocusIfIdle, 0);
               }}
               className="relative z-10 w-full bg-transparent px-8 py-[clamp(1rem,3.5vh,1.75rem)] text-center font-mono text-3xl sm:text-4xl tracking-[0.2em] text-ink caret-accent outline-none"
             />
