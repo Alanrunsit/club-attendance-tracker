@@ -6,6 +6,17 @@ After the meeting, the advisor gets a clean list they can export to Google Sheet
 
 Built for Code Club's attendance hackathon. Works for any number of clubs at one school.
 
+## Try it live
+
+**https://club-attendance-tracker.vercel.app** has nothing to install or set up.
+
+1. Get added as an officer first. Signing in only shows the clubs your email is on, so ask the club's advisor (for Code Club, that's Alan) to add you under **Settings → Officers**.
+2. Sign in with Google, or have a sign-in link emailed to you.
+3. Open the club and click **Start meeting**. No scanner? Type an ID number and press Enter, which is all a scanner does. Code Club's made-up demo students use IDs 90001 to 90030.
+4. Ending the meeting or leaving the check-in screen takes the club's 4-digit PIN, so get it from whoever added you.
+
+Want your own copy instead? See [Running it locally](#running-it-locally) and [Handover](#handover).
+
 ## Screenshots
 
 All names below are made up.
