@@ -48,6 +48,12 @@
   --shadow-float: 0 2px 4px oklch(0.3 0.02 70 / 0.06), 0 16px 40px -8px oklch(0.3 0.02 70 / 0.18);
 }
 
+/* Login page display faces. The variables are set on that page's <main>, so inline them. */
+@theme inline {
+  --font-heavy: var(--font-archivo), var(--font-geist-sans), sans-serif;
+  --font-serif: var(--font-caslon-display), Georgia, serif;
+}
+
 @layer base {
   html {
     background: var(--color-paper);
@@ -198,12 +204,24 @@
 .chip-in { animation: chip-in 420ms var(--ease-out-expo) both; }
 .scan-beam { animation: beam 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
 
+/* Login page: the scanner line on the ID card hums; the door strip's window flashes on each scan. */
+@keyframes scan-hum {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+@keyframes scan-hit {
+  0% { color: var(--color-go); background-color: oklch(0.57 0.15 152 / 0.14); }
+  100% { color: var(--color-accent); background-color: transparent; }
+}
+.scan-hum { animation: scan-hum 2.2s ease-in-out infinite; }
+.scan-hit { animation: scan-hit 900ms var(--ease-out-quart) both; }
+
 @media (prefers-reduced-motion: reduce) {
   .flood { animation: fade-in-only 160ms linear both; }
   .flood-lead, .flood-name, .flood-tag, .chip-in, .tick-in, .animate-fade-up, .check-pop, .rise, .toast-in {
     animation: fade-in-only 160ms linear both;
   }
-  .flood-nudge, .burst, .plus-one, .scan-beam, .live-dot, .bar-grow, .meter-fill { animation: none; }
+  .flood-nudge, .burst, .plus-one, .scan-beam, .live-dot, .bar-grow, .meter-fill, .scan-hum { animation: none; }
   .row-in { animation: fade-in-only 160ms linear both; }
   .burst, .plus-one, .scan-beam { display: none; }
   .draw-path { animation: none; stroke-dashoffset: 0; }
