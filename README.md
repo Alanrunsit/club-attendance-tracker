@@ -78,7 +78,7 @@ npm install
 cp .env.example .env.local   # fill in the four values, see below
 npx supabase login
 npx supabase link --project-ref <your-project-ref>
-npx supabase db push         # creates the tables, rules, and functions
+npx supabase db push --remote # creates the tables, rules, and functions
 npm run seed                 # creates Code Club and makes SEED_ADMIN_EMAIL its advisor
 npm run dev
 ```
@@ -102,7 +102,7 @@ Everything is rebuildable from this repo, so a new owner can stand up their own 
 
 1. **Supabase:** create a free project. Copy the project URL, publishable key, and secret key (table above).
 2. **Code:** clone this repo, `npm install`, `cp .env.example .env.local`, fill it in. Put the advisor's school email in `SEED_ADMIN_EMAIL`.
-3. **Database:** `npx supabase login`, `npx supabase link --project-ref <ref>`, `npx supabase db push`, then `npm run seed`.
+3. **Database:** `npx supabase login`, `npx supabase link --project-ref <ref>`, `npx supabase db push --remote`, then `npm run seed`.
 4. **Google sign-in:** in Google Cloud Console, create an OAuth client (type: Web application). Add `https://<ref>.supabase.co/auth/v1/callback` as an authorized redirect URI. Paste the client ID and secret into Supabase → Authentication → Providers → Google. If the school blocks outside apps for student Google accounts, the emailed sign-in link still works.
 5. **Email links:** Supabase's built-in email only sends a few messages an hour. For more, add your own SMTP server under Authentication → Emails, or just use Google.
 6. **Vercel:** import the GitHub repo. Add two environment variables: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. (Not the secret key.) Deploy.
