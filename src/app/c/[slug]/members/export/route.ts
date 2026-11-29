@@ -8,7 +8,7 @@ export async function GET(_request: Request, ctx: RouteContext<'/c/[slug]/member
   const officer = await findOfficer(slug);
   if (!officer) return new Response('Not found', { status: 404 });
 
-  const { rows } = await loadClubStats(officer.supabase, officer.club.id);
+  const { rows } = await loadClubStats(officer.supabase, officer.club.slug);
   return new Response(membersCsv(rows), {
     headers: {
       'Content-Type': 'text/csv; charset=utf-8',

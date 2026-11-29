@@ -1,21 +1,18 @@
-import { requireOfficer } from '@/lib/auth';
+import { requireOfficer, requireUser } from '@/lib/auth';
 import { loadClubStats } from '@/lib/clubData';
 import { recentHistory } from '@/lib/members';
 import { btn } from '@/components/ui';
 import { MembersTable } from './MembersTable';
 import { RosterUpload } from './RosterUpload';
 
-// Per-officer, per-request page: render it on the server for each request
-// instead of streaming a placeholder (Next 16 instant-navigation opt-out).
-export const instant = false;
-
 const HISTORY = 8;
 
 export default async function MembersPage({ params, searchParams }: PageProps<'/c/[slug]/members'>) {
   const { slug } = await params;
   const { show } = await searchParams;
-  const { supabase, club } = await requireOfficer(slug);
-  const { rows, meetings, checkins, memberships } = await loadClubStats(supabase, club.id);
+  // The club's data loads alongside the officer check (which 404s or redirects).
+  const { supabase } = await requireUser();
+  const [, { rows, meetings, checkins, memberships }] = await Promise.all([requireOfficer(slug), loadClubStats(supabase, slug)]);
   const slipping = rows.filter((r) => r.slipping).length;
   const history = recentHistory(memberships, meetings, checkins, HISTORY);
 

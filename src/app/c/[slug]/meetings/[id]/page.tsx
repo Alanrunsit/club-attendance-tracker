@@ -6,10 +6,6 @@ import { loadMeeting } from '@/lib/meetingData';
 import { Pill, btn, panel } from '@/components/ui';
 import { AddStudent, AttendanceList, LiveRefresh } from './MeetingEditors';
 
-// Per-officer, per-request page: render it on the server for each request
-// instead of streaming a placeholder (Next 16 instant-navigation opt-out).
-export const instant = false;
-
 const time = new Intl.DateTimeFormat('en-US', { timeZone: SCHOOL_TIME_ZONE, hour: 'numeric', minute: '2-digit' });
 const day = new Intl.DateTimeFormat('en-US', {
   timeZone: SCHOOL_TIME_ZONE,
@@ -24,15 +20,17 @@ type MemberJoin = { students: { id: string; first_name: string; last_name: strin
 export default async function MeetingPage({ params }: PageProps<'/c/[slug]/meetings/[id]'>) {
   const { slug, id } = await params;
   const { supabase, club } = await requireOfficer(slug);
-  const data = await loadMeeting(supabase, club.id, id);
+  const [data, { data: memberRows }] = await Promise.all([
+    loadMeeting(supabase, club.id, id),
+    supabase
+      .from('memberships')
+      .select('students(id, first_name, last_name, grade)')
+      .eq('club_id', club.id)
+      .returns<MemberJoin[]>(),
+  ]);
   if (!data) notFound();
   const { meeting, rows } = data;
 
-  const { data: memberRows } = await supabase
-    .from('memberships')
-    .select('students(id, first_name, last_name, grade)')
-    .eq('club_id', club.id)
-    .returns<MemberJoin[]>();
   const members = (memberRows ?? []).map((m) => m.students).filter((s): s is NonNullable<MemberJoin['students']> => Boolean(s));
   const here = new Set(rows.map((r) => r.student_id));
   const absent = members

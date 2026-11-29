@@ -23,13 +23,16 @@ type MemberJoin = {
 };
 
 // Everything the members table, members export, and club home need.
-export async function loadClubStats(supabase: ServerSupabase, clubId: string) {
+// Filtered by the club's slug (joined in) rather than its id, so pages can
+// start this alongside requireOfficer() instead of waiting for it. Row-level
+// security still limits every row to clubs you run.
+export async function loadClubStats(supabase: ServerSupabase, slug: string) {
   const [members, meetings, checkins] = await Promise.all([
     fetchAll<MemberJoin>((a, b) =>
       supabase
         .from('memberships')
-        .select('student_id, joined_at, students(first_name, last_name, grade)')
-        .eq('club_id', clubId)
+        .select('student_id, joined_at, students(first_name, last_name, grade), clubs!inner()')
+        .eq('clubs.slug', slug)
         .order('student_id')
         .range(a, b)
         .returns<MemberJoin[]>(),
@@ -37,16 +40,16 @@ export async function loadClubStats(supabase: ServerSupabase, clubId: string) {
     fetchAll<MeetingRow>((a, b) =>
       supabase
         .from('meetings')
-        .select('id, title, kind, opened_at, closed_at')
-        .eq('club_id', clubId)
+        .select('id, title, kind, opened_at, closed_at, clubs!inner()')
+        .eq('clubs.slug', slug)
         .order('opened_at')
         .range(a, b),
     ),
     fetchAll<CheckinRow>((a, b) =>
       supabase
         .from('checkins')
-        .select('meeting_id, student_id, meetings!inner(club_id)')
-        .eq('meetings.club_id', clubId)
+        .select('meeting_id, student_id, meetings!inner(clubs!inner())')
+        .eq('meetings.clubs.slug', slug)
         .order('id')
         .range(a, b),
     ),

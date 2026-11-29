@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { requireOfficer } from '@/lib/auth';
+import { requireOfficer, requireUser } from '@/lib/auth';
 import { SCHOOL_TIME_ZONE } from '@/lib/csv';
 import { loadClubStats } from '@/lib/clubData';
 import { clubOverview } from '@/lib/members';
@@ -12,10 +12,6 @@ import { SetupChecklist, type SetupStep } from './SetupChecklist';
 import { LiveMeeting, type LiveArrival } from './LiveMeeting';
 import { MeetingList, toMeetingItems } from './MeetingList';
 import { resumeKiosk, startMeeting } from './actions';
-
-// Per-officer, per-request page: render it on the server for each request
-// instead of streaming a placeholder (Next 16 instant-navigation opt-out).
-export const instant = false;
 
 const tz = { timeZone: SCHOOL_TIME_ZONE } as const;
 const timeFmt = new Intl.DateTimeFormat('en-US', { ...tz, hour: 'numeric', minute: '2-digit' });
@@ -33,12 +29,24 @@ function endedRecently(closedAt: string | null | undefined): boolean {
 
 export default async function ClubHomePage({ params }: PageProps<'/c/[slug]'>) {
   const { slug } = await params;
-  const { supabase, club, role } = await requireOfficer(slug);
-
-  const [{ data: pinRow }, { count: officerCount }, stats] = await Promise.all([
-    supabase.from('clubs').select('kiosk_pin_hash').eq('id', club.id).single(),
-    supabase.from('club_officers').select('email', { count: 'exact', head: true }).eq('club_id', club.id),
-    loadClubStats(supabase, club.id),
+  // One parallel batch, started alongside the officer check: each Supabase
+  // request is a ~100ms round trip. Everything is keyed by slug, and row-level
+  // security limits it to clubs you run.
+  const { supabase } = await requireUser();
+  const [{ club, role }, { data: pinRow }, { count: officerCount }, stats, { data: recentRows }] = await Promise.all([
+    requireOfficer(slug),
+    supabase.from('clubs').select('kiosk_pin_hash').eq('slug', slug).maybeSingle(),
+    supabase.from('club_officers').select('email, clubs!inner()', { count: 'exact', head: true }).eq('clubs.slug', slug),
+    loadClubStats(supabase, slug),
+    // The live panel starts with the same arrivals the kiosk shows.
+    supabase
+      .from('checkins')
+      .select('students(id, first_name, last_name), meetings!inner(clubs!inner())')
+      .is('meetings.closed_at', null)
+      .eq('meetings.clubs.slug', slug)
+      .order('checked_in_at', { ascending: false })
+      .limit(6)
+      .returns<RecentJoin[]>(),
   ]);
 
   const { rows, meetings, checkins } = stats;
@@ -52,21 +60,12 @@ export default async function ClubHomePage({ params }: PageProps<'/c/[slug]'>) {
   const slippingAll = rows.filter((r) => r.slipping).sort((a, b) => b.missStreak - a.missStreak);
   const slipping = slippingAll.slice(0, 5);
 
-  // The live panel starts with the same arrivals the kiosk shows.
-  let liveRecent: LiveArrival[] = [];
-  if (open) {
-    const { data } = await supabase
-      .from('checkins')
-      .select('students(id, first_name, last_name)')
-      .eq('meeting_id', open.id)
-      .order('checked_in_at', { ascending: false })
-      .limit(6)
-      .returns<RecentJoin[]>();
-    liveRecent = (data ?? [])
-      .map((c) => c.students)
-      .filter((s): s is NonNullable<RecentJoin['students']> => Boolean(s))
-      .map((s) => ({ id: s.id, first: s.first_name, last: s.last_name }));
-  }
+  const liveRecent: LiveArrival[] = open
+    ? (recentRows ?? [])
+        .map((c) => c.students)
+        .filter((s): s is NonNullable<RecentJoin['students']> => Boolean(s))
+        .map((s) => ({ id: s.id, first: s.first_name, last: s.last_name }))
+    : [];
 
   const steps: SetupStep[] = [
     {

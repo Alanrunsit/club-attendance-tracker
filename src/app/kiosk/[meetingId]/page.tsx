@@ -1,12 +1,8 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { requireUser } from '@/lib/auth';
+import { kioskLock, requireUser } from '@/lib/auth';
 import { Logo, btn } from '@/components/ui';
 import { Kiosk, type Arrival } from './Kiosk';
-
-// Per-officer, per-request page: render it on the server for each request
-// instead of streaming a placeholder (Next 16 instant-navigation opt-out).
-export const instant = false;
 
 type MeetingRow = {
   id: string;
@@ -21,16 +17,28 @@ export default async function KioskPage({ params }: PageProps<'/kiosk/[meetingId
   const { meetingId } = await params;
   const { supabase } = await requireUser();
 
-  // Locked to a different meeting? Go there instead.
-  const { data: lock } = await supabase.from('kiosk_locks').select('meeting_id').maybeSingle();
-  if (lock && lock.meeting_id !== meetingId) redirect(`/kiosk/${lock.meeting_id}`);
+  // Everything at once: each Supabase request is a ~100ms round trip, and the
+  // counts are simply unused if the meeting turns out to be closed or locked.
+  const [{ data: lock }, { data: meeting }, { count }, { data: latest }] = await Promise.all([
+    kioskLock(supabase),
+    supabase
+      .from('meetings')
+      .select('id, title, closed_at, clubs(name, slug)')
+      .eq('id', meetingId)
+      .returns<MeetingRow[]>()
+      .maybeSingle(),
+    supabase.from('checkins').select('id', { count: 'exact', head: true }).eq('meeting_id', meetingId),
+    supabase
+      .from('checkins')
+      .select('students(id, first_name, last_name)')
+      .eq('meeting_id', meetingId)
+      .order('checked_in_at', { ascending: false })
+      .limit(6)
+      .returns<RecentJoin[]>(),
+  ]);
 
-  const { data: meeting } = await supabase
-    .from('meetings')
-    .select('id, title, closed_at, clubs(name, slug)')
-    .eq('id', meetingId)
-    .returns<MeetingRow[]>()
-    .maybeSingle();
+  // Locked to a different meeting? Go there instead.
+  if (lock && lock.meeting_id !== meetingId) redirect(`/kiosk/${lock.meeting_id}`);
   if (!meeting) notFound();
 
   if (meeting.closed_at) {
@@ -51,16 +59,6 @@ export default async function KioskPage({ params }: PageProps<'/kiosk/[meetingId
     );
   }
 
-  const [{ count }, { data: latest }] = await Promise.all([
-    supabase.from('checkins').select('id', { count: 'exact', head: true }).eq('meeting_id', meeting.id),
-    supabase
-      .from('checkins')
-      .select('students(id, first_name, last_name)')
-      .eq('meeting_id', meeting.id)
-      .order('checked_in_at', { ascending: false })
-      .limit(6)
-      .returns<RecentJoin[]>(),
-  ]);
   const recent: Arrival[] = (latest ?? [])
     .map((c) => c.students)
     .filter((s): s is NonNullable<RecentJoin['students']> => Boolean(s))

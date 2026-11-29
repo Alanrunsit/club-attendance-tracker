@@ -26,20 +26,23 @@ export async function loadMeeting(
   meetingId: string,
 ): Promise<{ meeting: Meeting; rows: AttendanceRow[] } | null> {
   if (!/^[0-9a-f-]{36}$/i.test(meetingId)) return null;
-  const { data: meeting } = await supabase
-    .from('meetings')
-    .select('id, title, kind, opened_at, closed_at')
-    .eq('id', meetingId)
-    .eq('club_id', clubId)
-    .maybeSingle<Meeting>();
+  // Both at once. Row-level security already limits check-ins to clubs you
+  // run, and the rows are thrown away unless the meeting belongs to this club.
+  const [{ data: meeting }, { data }] = await Promise.all([
+    supabase
+      .from('meetings')
+      .select('id, title, kind, opened_at, closed_at')
+      .eq('id', meetingId)
+      .eq('club_id', clubId)
+      .maybeSingle<Meeting>(),
+    supabase
+      .from('checkins')
+      .select('id, method, checked_in_at, students(id, first_name, last_name, grade, id_code)')
+      .eq('meeting_id', meetingId)
+      .order('checked_in_at')
+      .returns<CheckinJoin[]>(),
+  ]);
   if (!meeting) return null;
-
-  const { data } = await supabase
-    .from('checkins')
-    .select('id, method, checked_in_at, students(id, first_name, last_name, grade, id_code)')
-    .eq('meeting_id', meeting.id)
-    .order('checked_in_at')
-    .returns<CheckinJoin[]>();
 
   const rows = (data ?? [])
     .filter((c) => c.students)

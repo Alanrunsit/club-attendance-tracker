@@ -1,11 +1,7 @@
 import Link from 'next/link';
-import { isAppAdmin, redirectIfKioskLocked, requireUser } from '@/lib/auth';
+import { isAppAdmin, kioskLock, redirectIfLocked, requireUser } from '@/lib/auth';
 import { TopBar } from '@/components/TopBar';
 import { btn, panel } from '@/components/ui';
-
-// Per-officer, per-request page: render it on the server for each request
-// instead of streaming a placeholder (Next 16 instant-navigation opt-out).
-export const instant = false;
 
 type Row = { role: string; clubs: { id: string; name: string; slug: string } | null };
 type OpenMeeting = { club_id: string; title: string; checkins: { count: number }[] };
@@ -13,13 +9,13 @@ type OpenMeeting = { club_id: string; title: string; checkins: { count: number }
 // My clubs: every club this email is on the officer list for.
 export default async function MyClubsPage() {
   const { supabase, email } = await requireUser();
-  await redirectIfKioskLocked(supabase);
-
-  const [{ data }, admin, { data: openRows }] = await Promise.all([
+  const [lock, { data }, admin, { data: openRows }] = await Promise.all([
+    kioskLock(supabase),
     supabase.from('club_officers').select('role, clubs(id, name, slug)').eq('email', email).returns<Row[]>(),
     isAppAdmin(supabase, email),
     supabase.from('meetings').select('club_id, title, checkins(count)').is('closed_at', null).returns<OpenMeeting[]>(),
   ]);
+  redirectIfLocked(lock);
   const live = new Map((openRows ?? []).map((m) => [m.club_id, m]));
   const clubs = (data ?? [])
     .filter((r) => r.clubs)

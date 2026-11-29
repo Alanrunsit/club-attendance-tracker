@@ -21,31 +21,58 @@ export const requireUser = cache(async (): Promise<{ supabase: ServerSupabase; e
 // While an officer's laptop is in kiosk mode, every page except that kiosk
 // sends them back to it. The lock is a database row, so clearing cookies or
 // local storage can't get around it (signing out drops all access anyway).
-export async function redirectIfKioskLocked(supabase: ServerSupabase): Promise<void> {
-  const { data } = await supabase.from('kiosk_locks').select('meeting_id').maybeSingle();
-  if (data) redirect(`/kiosk/${data.meeting_id}`);
+// Each Supabase request costs ~100ms, so pages start this query alongside
+// their own reads (kioskLock) and check the result before rendering.
+export function kioskLock(supabase: ServerSupabase) {
+  return supabase.from('kiosk_locks').select('meeting_id').maybeSingle();
 }
 
-export type Officer = { supabase: ServerSupabase; club: Club; role: OfficerRole; email: string };
+export function redirectIfLocked(lock: { data: { meeting_id: string } | null }): void {
+  if (lock.data) redirect(`/kiosk/${lock.data.meeting_id}`);
+}
+
+export async function redirectIfKioskLocked(supabase: ServerSupabase): Promise<void> {
+  redirectIfLocked(await kioskLock(supabase));
+}
+
+export type Officer = {
+  supabase: ServerSupabase;
+  club: Club;
+  role: OfficerRole;
+  email: string;
+  openMeetingId: string | null; // the club's live meeting, if one is open
+};
+
+type ClubJoin = Club & { club_officers: { role: OfficerRole }[]; meetings: { id: string }[] };
 
 // The club and your role in it, or null if the club doesn't exist or you
 // don't run it. Still redirects signed-out and kiosk-locked browsers.
+// Two parallel requests: the kiosk lock, and the club with your officer row
+// and its open meeting (if any) joined in.
 export const findOfficer = cache(async (slug: string): Promise<Officer | null> => {
   const { supabase, email } = await requireUser();
-  await redirectIfKioskLocked(supabase);
+  const [lock, { data: club }] = await Promise.all([
+    kioskLock(supabase),
+    supabase
+      .from('clubs')
+      .select('id, name, slug, club_officers!inner(role), meetings(id)')
+      .eq('slug', slug)
+      .eq('club_officers.email', email)
+      .is('meetings.closed_at', null)
+      .returns<ClubJoin[]>()
+      .maybeSingle(),
+  ]);
+  redirectIfLocked(lock);
+  const role = club?.club_officers[0]?.role;
+  if (!club || !role) return null;
 
-  const { data: club } = await supabase.from('clubs').select('id, name, slug').eq('slug', slug).maybeSingle();
-  if (!club) return null;
-
-  const { data: officer } = await supabase
-    .from('club_officers')
-    .select('role')
-    .eq('club_id', club.id)
-    .eq('email', email)
-    .maybeSingle();
-  if (!officer) return null;
-
-  return { supabase, club, role: officer.role as OfficerRole, email };
+  return {
+    supabase,
+    club: { id: club.id, name: club.name, slug: club.slug },
+    role,
+    email,
+    openMeetingId: club.meetings[0]?.id ?? null,
+  };
 });
 
 // Every club page, layout, and club server action calls this. 404 (not 403)

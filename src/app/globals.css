@@ -132,7 +132,7 @@
 
 .animate-fade-up { animation: fade-up 260ms var(--ease-out-quart) both; }
 /* Page sections come in one after another. Set --i on each. */
-.rise { animation: rise 520ms var(--ease-out-expo) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.rise { animation: rise 420ms var(--ease-out-expo) both; animation-delay: calc(var(--i, 0) * 45ms); }
 .row-in { animation: row-in 1600ms var(--ease-out-quart) both; }
 .bar-grow { transform-box: fill-box; transform-origin: bottom; animation: bar-grow 640ms var(--ease-out-expo) both; animation-delay: calc(var(--i, 0) * 35ms); }
 .meter-fill { transform-origin: left; animation: meter-fill 900ms var(--ease-out-expo) 150ms both; }
@@ -141,6 +141,14 @@
 .spin { animation: spin 700ms linear infinite; }
 .live-dot { animation: pulse-dot 1.8s var(--ease-out-quart) infinite; }
 .check-pop { animation: check-pop 360ms var(--ease-out-expo) both; }
+
+/* Loading placeholders (src/components/Skeleton.tsx). The wrapper waits a beat
+   before fading in, so a page that loads quickly never flashes a skeleton. */
+@keyframes skeleton-pulse {
+  50% { opacity: 0.55; }
+}
+.skeleton { background-color: var(--color-sunken); animation: skeleton-pulse 1.4s ease-in-out infinite; }
+.skeleton-in { animation: fade-in-only 160ms linear 90ms both; }
 
 /* ---------- Kiosk ---------- */
 
@@ -221,7 +229,7 @@
   .flood-lead, .flood-name, .flood-tag, .chip-in, .tick-in, .animate-fade-up, .check-pop, .rise, .toast-in {
     animation: fade-in-only 160ms linear both;
   }
-  .flood-nudge, .burst, .plus-one, .scan-beam, .live-dot, .bar-grow, .meter-fill, .scan-hum { animation: none; }
+  .flood-nudge, .burst, .plus-one, .scan-beam, .live-dot, .bar-grow, .meter-fill, .scan-hum, .skeleton { animation: none; }
   .row-in { animation: fade-in-only 160ms linear both; }
   .burst, .plus-one, .scan-beam { display: none; }
   .draw-path { animation: none; stroke-dashoffset: 0; }

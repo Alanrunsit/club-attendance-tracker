@@ -1,17 +1,14 @@
 import { notFound } from 'next/navigation';
-import { isAppAdmin, redirectIfKioskLocked, requireUser } from '@/lib/auth';
+import { isAppAdmin, kioskLock, redirectIfLocked, requireUser } from '@/lib/auth';
 import { TopBar } from '@/components/TopBar';
 import { CreateClubForm } from './CreateClubForm';
-
-// Per-officer, per-request page: render it on the server for each request
-// instead of streaming a placeholder (Next 16 instant-navigation opt-out).
-export const instant = false;
 
 // App admins only. Everyone else gets a 404, like any club they don't run.
 export default async function NewClubPage() {
   const { supabase, email } = await requireUser();
-  await redirectIfKioskLocked(supabase);
-  if (!(await isAppAdmin(supabase, email))) notFound();
+  const [lock, admin] = await Promise.all([kioskLock(supabase), isAppAdmin(supabase, email)]);
+  redirectIfLocked(lock);
+  if (!admin) notFound();
 
   return (
     <>

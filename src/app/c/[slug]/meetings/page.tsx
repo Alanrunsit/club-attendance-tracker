@@ -1,21 +1,18 @@
 import Link from 'next/link';
-import { requireOfficer } from '@/lib/auth';
+import { requireOfficer, requireUser } from '@/lib/auth';
 import { SCHOOL_TIME_ZONE } from '@/lib/csv';
 import { loadClubStats } from '@/lib/clubData';
 import { btn, panel } from '@/components/ui';
 import { MeetingList, toMeetingItems, type MeetingListItem } from '../MeetingList';
-
-// Per-officer, per-request page: render it on the server for each request
-// instead of streaming a placeholder (Next 16 instant-navigation opt-out).
-export const instant = false;
 
 const monthYear = new Intl.DateTimeFormat('en-US', { timeZone: SCHOOL_TIME_ZONE, month: 'long', year: 'numeric' });
 
 // Every meeting the club has run, newest first, grouped by month.
 export default async function MeetingsPage({ params }: PageProps<'/c/[slug]/meetings'>) {
   const { slug } = await params;
-  const { supabase, club } = await requireOfficer(slug);
-  const { rows, meetings, checkins } = await loadClubStats(supabase, club.id);
+  // The club's data loads alongside the officer check (which 404s or redirects).
+  const { supabase } = await requireUser();
+  const [, { rows, meetings, checkins }] = await Promise.all([requireOfficer(slug), loadClubStats(supabase, slug)]);
   const names = new Map(rows.map((r) => [r.student_id, `${r.first_name} ${r.last_name}`]));
   const items = toMeetingItems(meetings, checkins, names);
   const total = items.reduce((n, m) => n + m.count, 0);

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { parseRoster, type RosterError, type RosterRow } from '@/lib/roster';
 import { importRoster } from './actions';
 import { btn, panel } from '@/components/ui';
@@ -13,13 +13,21 @@ export function RosterUpload({ slug }: { slug: string }) {
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
 
-  async function pick(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
+  const input = useRef<HTMLInputElement>(null);
+
+  async function read(file: File | undefined) {
     setMessage(null);
     if (!file) return setPreview(null);
     const { rows, errors } = parseRoster(await file.text());
     setPreview({ fileName: file.name, rows, errors });
   }
+
+  // The page streams in, so a file can be picked before this component
+  // hydrates, and that change event never reaches React. Pick it up here.
+  useEffect(() => {
+    const file = input.current?.files?.[0];
+    if (file) void read(file);
+  }, []);
 
   function doImport() {
     if (!preview) return;
@@ -71,7 +79,7 @@ export function RosterUpload({ slug }: { slug: string }) {
           <span className="text-sm text-ink-3">
             Columns: First Name, Last Name, ID Number (or Student ID), and Grade if you have it. You&apos;ll see a preview first.
           </span>
-          <input type="file" accept=".csv,text/csv" onChange={pick} className="sr-only" />
+          <input ref={input} type="file" accept=".csv,text/csv" onChange={(e) => read(e.target.files?.[0])} className="sr-only" />
         </label>
       )}
 

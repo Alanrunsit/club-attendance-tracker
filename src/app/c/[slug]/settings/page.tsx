@@ -1,13 +1,9 @@
 import Link from 'next/link';
-import { requireOfficer } from '@/lib/auth';
+import { requireOfficer, requireUser } from '@/lib/auth';
 import { canRemoveOfficer } from '@/lib/members';
 import { Avatar, Pill, panel } from '@/components/ui';
 import { PinForm } from './PinForm';
 import { AddOfficerForm, RemoveOfficerButton } from './Officers';
-
-// Per-officer, per-request page: render it on the server for each request
-// instead of streaming a placeholder (Next 16 instant-navigation opt-out).
-export const instant = false;
 
 function Row({ id, title, body, children }: { id: string; title: string; body: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -26,10 +22,13 @@ function Row({ id, title, body, children }: { id: string; title: string; body: R
 export default async function SettingsPage({ params, searchParams }: PageProps<'/c/[slug]/settings'>) {
   const { slug } = await params;
   const { needPin } = await searchParams;
-  const { supabase, club, role, email } = await requireOfficer(slug);
-  const [{ data }, { data: officerRows }] = await Promise.all([
-    supabase.from('clubs').select('kiosk_pin_hash').eq('id', club.id).single(),
-    supabase.from('club_officers').select('email, role').eq('club_id', club.id).order('role').order('email'),
+  // Loads alongside the officer check (keyed by slug; row-level security
+  // limits both reads to clubs you run).
+  const { supabase } = await requireUser();
+  const [{ club, role, email }, { data }, { data: officerRows }] = await Promise.all([
+    requireOfficer(slug),
+    supabase.from('clubs').select('kiosk_pin_hash').eq('slug', slug).maybeSingle(),
+    supabase.from('club_officers').select('email, role, clubs!inner()').eq('clubs.slug', slug).order('role').order('email'),
   ]);
   const hasPin = Boolean(data?.kiosk_pin_hash);
   const officers = (officerRows ?? []) as { email: string; role: 'advisor' | 'officer' }[];
