@@ -1,4 +1,4 @@
-// Service-role Supabase client for scripts/ and e2e tests ONLY. It bypasses
+// Service-role Supabase client for scripts/ ONLY. It bypasses
 // row-level security, so it must never be imported from src/.
 import { config } from 'dotenv';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';

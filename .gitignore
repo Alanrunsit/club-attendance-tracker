@@ -56,3 +56,11 @@ docs/
 
 # walkthrough video from playwright.capture.config.ts (upload it to GitHub instead of committing)
 screenshots/*.webm
+
+# local tooling and test setup (kept local only)
+AGENTS.md
+CLAUDE.md
+playwright*.config.ts
+tests/e2e/
+tests/bench/
+tests/capture/
